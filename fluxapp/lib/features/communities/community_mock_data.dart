@@ -5,7 +5,9 @@ List<Map<String, dynamic>> getGlobalMockups({
   required String category,
   required String currentUserId,
 }) {
-  final now = DateTime.now().toUtc();
+  // Fixed point in time (March 14, 2026, 12:00 UTC) to prevent dynamic shifting.
+  // From this point on, real user messages will naturally be more recent.
+  final now = DateTime(2026, 3, 14, 12, 0, 0).toUtc();
   final list = <Map<String, dynamic>>[];
 
   // Yalnızca "genel" kategoriye mockup koyalım, diğer kategoriler temiz kalsın.
