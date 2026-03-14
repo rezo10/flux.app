@@ -1,0 +1,1077 @@
+import 'dart:math';
+import 'dart:async';
+import 'dart:ui';
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../../supabase_client.dart';
+import '../../theme.dart';
+import '../../services/haptic_service.dart';
+import '../../services/community_unread_service.dart';
+import 'brand_models_page.dart';
+import 'community_chat_page.dart';
+
+// ─── Brand neon colour ────────────────────────────────────────────────────────
+Color brandNeonColor(String name) {
+  // Tab bar ile uyumlu tek bir premium mavi (FluxColors.chatAccent / neonGreen ile aynı)
+  return const Color(0xFF4A90E2);
+}
+
+// ─── Floating positions now handled by Wrap ─────────────────────────
+
+// ─── FloatingBrandsView ───────────────────────────────────────────────────────
+
+class FloatingBrandsView extends StatefulWidget {
+  final List<Map<String, dynamic>> brands;
+  final Map<String, bool> brandUnreadMap;
+  final Map<String, bool> brandReplyMap;
+  final Map<String, bool> brandSupportMap;
+  final Map<String, bool> favoriteUnreadMap;
+  final double topPadding;
+
+  const FloatingBrandsView({
+    super.key,
+    required this.brands,
+    required this.brandUnreadMap,
+    required this.brandReplyMap,
+    required this.brandSupportMap,
+    required this.favoriteUnreadMap,
+    required this.topPadding,
+  });
+
+  @override
+  State<FloatingBrandsView> createState() => _FloatingBrandsViewState();
+}
+
+class _FloatingBrandsViewState extends State<FloatingBrandsView>
+    with SingleTickerProviderStateMixin {
+  // Which brand is currently selected (null = brand overview)
+  Map<String, dynamic>? _selectedBrand;
+  // Model list for selected brand
+  List<Map<String, dynamic>>? _models;
+  bool _modelsLoading = false;
+
+  // Favorites
+  List<Map<String, dynamic>> _favorites = [];
+
+  // Animation for the model overlay entrance
+  late AnimationController _overlayController;
+  late Animation<double> _overlayFade;
+  late Animation<Offset> _overlaySlide;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadFavorites();
+    _overlayController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 380),
+    );
+    _overlayFade = CurvedAnimation(
+      parent: _overlayController,
+      curve: Curves.easeOut,
+    );
+    _overlaySlide = Tween<Offset>(
+      begin: const Offset(0, 0.06),
+      end: Offset.zero,
+    ).animate(CurvedAnimation(
+      parent: _overlayController,
+      curve: Curves.easeOutCubic,
+    ));
+  }
+
+  Future<void> _loadFavorites() async {
+    final prefs = await SharedPreferences.getInstance();
+    final favListStr = prefs.getStringList('fav_models') ?? [];
+    if (mounted) {
+      setState(() {
+        _favorites = favListStr
+            .map((e) => jsonDecode(e) as Map<String, dynamic>)
+            .toList();
+      });
+    }
+  }
+
+  Future<void> _toggleFavorite(Map<String, dynamic> model, Map<String, dynamic> brand) async {
+    HapticService.instance.selectionClick();
+    final prefs = await SharedPreferences.getInstance();
+    final modelId = model['id'].toString();
+    final index = _favorites.indexWhere((m) => m['model']['id'].toString() == modelId);
+    
+    if (index >= 0) {
+      _favorites.removeAt(index);
+    } else {
+      _favorites.add({
+        'model': model,
+        'brand': brand,
+      });
+    }
+    await prefs.setStringList('fav_models', _favorites.map((e) => jsonEncode(e)).toList());
+    if (mounted) setState(() {});
+  }
+
+  bool _isFavorite(Map<String, dynamic> model) {
+    if (model['id'] == null) return false;
+    final modelId = model['id'].toString();
+    return _favorites.any((m) => m['model']['id']?.toString() == modelId);
+  }
+
+  Future<void> _openGlobalChat(String title) async {
+    HapticService.instance.selectionClick();
+    final community = await Navigator.of(context).push<Map<String, dynamic>>(
+      MaterialPageRoute(
+        builder: (_) => _LoadingCommunityPage(
+          brandName: 'Genel',
+          modelName: title,
+        ),
+      ),
+    );
+    if (!mounted || community == null) return;
+    await Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => CommunityChatPage(community: community)),
+    );
+  }
+
+  Future<void> _openFavoriteModel(Map<String, dynamic> fav) async {
+    HapticService.instance.selectionClick();
+    final model = fav['model'] as Map<String, dynamic>? ?? {};
+    final brand = fav['brand'] as Map<String, dynamic>? ?? {};
+    final brandName = brand['name']?.toString() ?? '';
+    final modelName = model['name']?.toString() ?? '';
+    final imageUrl = model['image_url']?.toString();
+    
+    if (modelName.isEmpty) return;
+
+    final community = await Navigator.of(context).push<Map<String, dynamic>>(
+      MaterialPageRoute(
+        builder: (_) => _LoadingCommunityPage(
+          brandName: brandName,
+          modelName: modelName,
+          imageUrl: imageUrl,
+        ),
+      ),
+    );
+    if (!mounted || community == null) return;
+    final enriched = Map<String, dynamic>.from(community)
+        ..['brand_logo_url'] = brand['logo_url']?.toString();
+    await Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => CommunityChatPage(community: enriched)),
+    );
+  }
+
+  @override
+  void dispose() {
+    _overlayController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _onBrandTapped(Map<String, dynamic> brand) async {
+    HapticService.instance.selectionClick();
+    setState(() {
+      _selectedBrand = brand;
+      _models = null;
+      _modelsLoading = true;
+    });
+    _overlayController.forward(from: 0);
+
+    try {
+      final brandId = brand['id']?.toString();
+      if (brandId == null || brandId.isEmpty) {
+        setState(() => _modelsLoading = false);
+        return;
+      }
+      final res = await supabase
+          .from('models')
+          .select()
+          .eq('brand_id', brandId);
+      final models = (res as List<dynamic>)
+          .map((e) => Map<String, dynamic>.from(e as Map))
+          .toList();
+      if (mounted) {
+        setState(() {
+          _models = models;
+          _modelsLoading = false;
+        });
+      }
+    } catch (_) {
+      if (mounted) setState(() => _modelsLoading = false);
+    }
+  }
+
+  void _clearSelection() {
+    _overlayController.reverse().then((_) {
+      if (mounted) {
+        setState(() {
+          _selectedBrand = null;
+          _models = null;
+        });
+      }
+    });
+    HapticService.instance.selectionClick();
+  }
+
+  Future<void> _openModel(Map<String, dynamic> model) async {
+    final brandName = _selectedBrand?['name']?.toString() ?? '';
+    final modelName = model['name']?.toString() ?? '';
+    final imageUrl = model['image_url']?.toString();
+    if (modelName.isEmpty || !mounted) return;
+
+    final community = await Navigator.of(context).push<Map<String, dynamic>>(
+      MaterialPageRoute(
+        builder: (_) => _LoadingCommunityPage(
+          brandName: brandName,
+          modelName: modelName,
+          imageUrl: imageUrl,
+        ),
+      ),
+    );
+    if (!mounted) return;
+    if (community != null) {
+      final enriched = Map<String, dynamic>.from(community)
+        ..['brand_logo_url'] = _selectedBrand?['logo_url']?.toString();
+      await Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => CommunityChatPage(community: enriched)),
+      );
+      if (!mounted) return;
+      final communityId = community['id']?.toString().trim();
+      if (communityId != null && communityId.isNotEmpty) {
+        await CommunityUnreadService.instance.markCommunityRead(
+          communityId: communityId,
+          seenMessageAt: DateTime.now().toUtc(),
+        );
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      children: [
+        // ── Scrollable Content ─────────────────────────────────────────────────
+        SingleChildScrollView(
+          padding: const EdgeInsets.only(bottom: 120),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // Brands Wrap
+              Padding(
+                padding: EdgeInsets.fromLTRB(20, widget.topPadding + 24, 20, 0),
+                child: Wrap(
+                  alignment: WrapAlignment.center,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 12.0,
+                  runSpacing: 16.0,
+                  children: [
+                    for (int i = 0; i < widget.brands.length; i++)
+                      _FloatingBubble(
+                        brand: widget.brands[i],
+                        isSelected: _selectedBrand != null &&
+                            _selectedBrand!['id'] == widget.brands[i]['id'],
+                        anySelected: _selectedBrand != null,
+                        onTap: () => _onBrandTapped(widget.brands[i]),
+                      ),
+                    
+                    // ── "Request brand" bubble ────────────────────────────────────────────
+                    _RequestBubble(
+                      anySelected: _selectedBrand != null,
+                    ),
+                  ],
+                ),
+              ),
+
+              const SizedBox(height: 36),
+              
+              // ── Extra Chat Options ───────────────
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24),
+                child: Column(
+                  children: [
+                    _GlobalActionRow(
+                      icon: '⚡',
+                      title: 'Genel Sohbet',
+                      infoText: 'Marka ve Model farketmeksizin her EV kullanıcısının yazıp okuyabileceği Genel Sohbet.',
+                      onTap: () => _openGlobalChat('Genel Sohbet'),
+                    ),
+                    const SizedBox(height: 12),
+                    _GlobalActionRow(
+                      icon: '🔥',
+                      title: 'Popüler Tartışma',
+                      infoText: 'Gündeme göre şekillenen genel bir kullanıcı sohbeti.',
+                      onTap: () => _openGlobalChat('Popüler Tartışma'),
+                    ),
+                  ],
+                ),
+              ),
+
+              const SizedBox(height: 28),
+              
+              // ── Favorilerim ───────────────
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 24),
+                child: Row(
+                  children: [
+                    Expanded(child: Divider(color: Colors.white10)),
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 12),
+                      child: Text(
+                        'Favorilerim',
+                        style: TextStyle(
+                          color: Colors.white54,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 0.5,
+                        ),
+                      ),
+                    ),
+                    Expanded(child: Divider(color: Colors.white10)),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+              if (_favorites.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 36),
+                  child: Text(
+                    'İlgilendiğin sohbete en hızlı şekilde ulaşmak için sohbeti yıldızla.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: Colors.white.withOpacity(0.4),
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w400,
+                      height: 1.4,
+                    ),
+                  ),
+                )
+              else
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: Column(
+                    children: _favorites.map((fav) {
+                      final title = (fav['brand']?['name']?.toString() ?? '') + ' ' + (fav['model']?['name']?.toString() ?? '');
+                      final favKey = '${fav['brand']?['name']}_${fav['model']?['name']}';
+                      final hasFavUnread = widget.favoriteUnreadMap[favKey] == true;
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: _GlobalActionRow(
+                          icon: '🚘',
+                          title: title.trim(),
+                          onTap: () => _openFavoriteModel(fav),
+                          isFavoriteStyle: true,
+                          hasUnread: hasFavUnread,
+                        ),
+                      );
+                    }).toList(),
+                  ),
+                ),
+            ],
+          ),
+        ),
+
+        // ── Model selection overlay ───────────────────────────────────────────
+        if (_selectedBrand != null) ...[
+          // Tap-to-dismiss backdrop
+          GestureDetector(
+            onTap: _clearSelection,
+            child: AnimatedBuilder(
+              animation: _overlayFade,
+              builder: (_, __) => BackdropFilter(
+                filter: ImageFilter.blur(
+                  sigmaX: 4 * _overlayFade.value,
+                  sigmaY: 4 * _overlayFade.value,
+                ),
+                child: Container(color: Colors.black.withOpacity(0.35 * _overlayFade.value)),
+              ),
+            ),
+          ),
+
+          // Actual overlay panel
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: SlideTransition(
+              position: _overlaySlide,
+              child: FadeTransition(
+                opacity: _overlayFade,
+                child: _ModelSelectionPanel(
+                  brand: _selectedBrand!,
+                  models: _models,
+                  loading: _modelsLoading,
+                  isFavorite: _isFavorite,
+                  onToggleFavorite: (m) => _toggleFavorite(m, _selectedBrand!),
+                  onClose: _clearSelection,
+                  onModelTap: _openModel,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+// ─── Single floating bubble ───────────────────────────────────────────────────
+
+class _FloatingBubble extends StatelessWidget {
+  final Map<String, dynamic> brand;
+  final bool isSelected;
+  final bool anySelected;
+  final VoidCallback onTap;
+
+  const _FloatingBubble({
+    required this.brand,
+    required this.isSelected,
+    required this.anySelected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final name = brand['name']?.toString() ?? '';
+    final color = brandNeonColor(name);
+
+    final targetOpacity = (anySelected && !isSelected) ? 0.35 : 1.0;
+    final targetScale = isSelected ? 1.08 : 1.0;
+
+    return AnimatedOpacity(
+      duration: const Duration(milliseconds: 350),
+      opacity: targetOpacity,
+      child: AnimatedScale(
+        scale: targetScale,
+        duration: const Duration(milliseconds: 350),
+        curve: Curves.easeOutBack,
+        child: _BubblePill(
+          label: name,
+          color: color,
+          isSelected: isSelected,
+          onTap: onTap,
+        ),
+      ),
+    );
+  }
+}
+
+// ─── Pill / badge shape ────────────────────────────────────────────────────────
+
+class _BubblePill extends StatelessWidget {
+  final String label;
+  final Color color;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  const _BubblePill({
+    required this.label,
+    required this.color,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(50),
+          color: const Color(0xFF0D1520).withOpacity(0.88),
+          border: Border.all(
+            color: color.withOpacity(isSelected ? 0.95 : 0.65),
+            width: isSelected ? 2.0 : 1.4,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: color.withOpacity(isSelected ? 0.55 : 0.25),
+              blurRadius: isSelected ? 18 : 10,
+              spreadRadius: isSelected ? 2 : 0,
+            ),
+            BoxShadow(
+              color: Colors.black.withOpacity(0.4),
+              blurRadius: 8,
+              offset: const Offset(0, 2),
+            ),
+          ],
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              label,
+              style: TextStyle(
+                color: Colors.white.withOpacity(isSelected ? 1.0 : 0.9),
+                fontSize: 13,
+                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                letterSpacing: 0.5,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ─── Request brand bubble ────────────────────────────────────────────────────
+
+class _RequestBubble extends StatelessWidget {
+  final bool anySelected;
+
+  const _RequestBubble({
+    required this.anySelected,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedOpacity(
+      duration: const Duration(milliseconds: 350),
+      opacity: anySelected ? 0.25 : 0.85,
+      child: GestureDetector(
+        onTap: () async {
+          HapticService.instance.selectionClick();
+          final controller = TextEditingController();
+          final result = await showDialog<bool>(
+            context: context,
+            builder: (ctx) => AlertDialog(
+              backgroundColor: const Color(0xFF1A2235),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+              title: const Text('Marka Talebi',
+                  style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text('Hangi markayı görmek istiyorsunuz?',
+                      style: TextStyle(color: Colors.white70, fontSize: 13)),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: controller,
+                    autofocus: true,
+                    style: const TextStyle(color: Colors.white),
+                    decoration: InputDecoration(
+                      filled: true,
+                      fillColor: Colors.white.withOpacity(0.06),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide.none,
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 14, vertical: 10),
+                    ),
+                  ),
+                ],
+              ),
+              actions: [
+                TextButton(
+                    onPressed: () => Navigator.pop(ctx, false),
+                    child: const Text('İptal',
+                        style: TextStyle(color: Colors.white54))),
+                TextButton(
+                    onPressed: () => Navigator.pop(ctx, true),
+                    child: const Text('Gönder',
+                        style: TextStyle(
+                            color: FluxColors.primaryAction,
+                            fontWeight: FontWeight.w600))),
+              ],
+            ),
+          );
+          if (result == true && controller.text.trim().isNotEmpty) {
+            try {
+              final userId = supabase.auth.currentUser?.id;
+              if (userId != null) {
+                await supabase.from('community_requests').insert({
+                  'user_id': userId,
+                  'request_type': 'brand',
+                  'brand_name': controller.text.trim(),
+                });
+              }
+            } catch (_) {}
+            if (context.mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                content:
+                    Text('"${controller.text.trim()}" talebiniz alındı. Teşekkürler!'),
+                duration: const Duration(seconds: 3),
+              ));
+            }
+          }
+        },
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(50),
+            color: const Color(0xFF0D1520).withOpacity(0.7),
+            border: Border.all(
+              color: Colors.white.withOpacity(0.2),
+              width: 1.2,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.white.withOpacity(0.06),
+                blurRadius: 8,
+              ),
+            ],
+          ),
+          child: const Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.add_rounded, color: Colors.white54, size: 14),
+              SizedBox(width: 6),
+              Text(
+                'Marka İste',
+                style: TextStyle(
+                  color: Colors.white54,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                  letterSpacing: 0.4,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ─── Global Action Row ────────────────────────────────────────────────────────
+class _GlobalActionRow extends StatelessWidget {
+  final String icon;
+  final String title;
+  final VoidCallback onTap;
+  final bool isFavoriteStyle;
+  final String? infoText;
+  final bool hasUnread;
+
+  const _GlobalActionRow({
+    required this.icon,
+    required this.title,
+    required this.onTap,
+    this.isFavoriteStyle = false,
+    this.infoText,
+    this.hasUnread = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final mainColor = isFavoriteStyle ? const Color(0xFF00E5FF) : const Color(0xFF25D366);
+
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(20),
+        highlightColor: mainColor.withOpacity(0.1),
+        splashColor: mainColor.withOpacity(0.2),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(20),
+            color: const Color(0xFF0D1520).withOpacity(0.88),
+            border: Border.all(
+              color: mainColor.withOpacity(0.4),
+              width: 1.2,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: mainColor.withOpacity(0.1),
+                blurRadius: 10,
+              )
+            ],
+          ),
+          child: Row(
+            children: [
+              Text(icon, style: const TextStyle(fontSize: 18)),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  title,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              if (hasUnread)
+                Container(
+                  width: 8,
+                  height: 8,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: isFavoriteStyle ? const Color(0xFF00E5FF) : const Color(0xFF25D366),
+                    boxShadow: [
+                      BoxShadow(
+                        color: (isFavoriteStyle ? const Color(0xFF00E5FF) : const Color(0xFF25D366)).withOpacity(0.6),
+                        blurRadius: 6,
+                      ),
+                    ],
+                  ),
+                ),
+              if (hasUnread) const SizedBox(width: 8),
+              if (infoText != null)
+                GestureDetector(
+                  onTap: () {
+                    HapticService.instance.selectionClick();
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          infoText!,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 13,
+                          ),
+                        ),
+                        duration: const Duration(seconds: 4),
+                        backgroundColor: const Color(0xFF1A2235),
+                      ),
+                    );
+                  },
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
+                    child: Icon(
+                      Icons.info_outline_rounded,
+                      color: Colors.white.withOpacity(0.5),
+                      size: 20,
+                    ),
+                  ),
+                ),
+              const Icon(Icons.chevron_right_rounded, color: Colors.white30),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ─── Model selection bottom panel ─────────────────────────────────────────────
+
+class _ModelSelectionPanel extends StatelessWidget {
+  final Map<String, dynamic> brand;
+  final List<Map<String, dynamic>>? models;
+  final bool loading;
+  final bool Function(Map<String, dynamic>) isFavorite;
+  final void Function(Map<String, dynamic>) onToggleFavorite;
+  final VoidCallback onClose;
+  final Future<void> Function(Map<String, dynamic>) onModelTap;
+
+  const _ModelSelectionPanel({
+    required this.brand,
+    required this.models,
+    required this.loading,
+    required this.isFavorite,
+    required this.onToggleFavorite,
+    required this.onClose,
+    required this.onModelTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final brandName = brand['name']?.toString() ?? '';
+    final color = brandNeonColor(brandName);
+
+    return Container(
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.of(context).size.height * 0.62,
+      ),
+      decoration: BoxDecoration(
+        color: const Color(0xFF0C1422).withOpacity(0.97),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+        border: Border.all(
+          color: color.withOpacity(0.35),
+          width: 1.2,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: color.withOpacity(0.18),
+            blurRadius: 28,
+            spreadRadius: -4,
+          ),
+          BoxShadow(
+            color: Colors.black.withOpacity(0.55),
+            blurRadius: 20,
+          ),
+        ],
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // Handle
+          const SizedBox(height: 12),
+          Center(
+            child: Container(
+              width: 38,
+              height: 4,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(2),
+                color: Colors.white.withOpacity(0.2),
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+
+          // Header row
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Row(
+              children: [
+                // Neon dot accent
+                Container(
+                  width: 10,
+                  height: 10,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: color,
+                    boxShadow: [
+                      BoxShadow(color: color.withOpacity(0.7), blurRadius: 8)
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    brandName,
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.3,
+                    ),
+                  ),
+                ),
+                GestureDetector(
+                  onTap: onClose,
+                  child: Container(
+                    padding: const EdgeInsets.all(6),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Colors.white.withOpacity(0.07),
+                    ),
+                    child: Icon(Icons.close_rounded,
+                        color: Colors.white60, size: 18),
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 8),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Text(
+              'Model seçin',
+              style: TextStyle(
+                color: Colors.white.withOpacity(0.45),
+                fontSize: 12.5,
+                fontWeight: FontWeight.w400,
+                letterSpacing: 0.3,
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+
+          Divider(
+            height: 1,
+            thickness: 1,
+            color: Colors.white.withOpacity(0.06),
+          ),
+
+          // Model list
+          if (loading)
+            const Padding(
+              padding: EdgeInsets.all(32),
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                color: FluxColors.primaryAction,
+              ),
+            )
+          else if (models == null || models!.isEmpty)
+            Padding(
+              padding: const EdgeInsets.all(28),
+              child: Text(
+                'Bu markaya ait model bulunamadı.',
+                style: TextStyle(
+                  color: Colors.white.withOpacity(0.45),
+                  fontSize: 14,
+                ),
+              ),
+            )
+          else
+            Flexible(
+              child: ListView.separated(
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 24),
+                shrinkWrap: true,
+                itemCount: models!.length,
+                separatorBuilder: (_, __) => const SizedBox(height: 8),
+                itemBuilder: (context, i) {
+                  final m = models![i];
+                  final mName = m['name']?.toString() ?? '';
+                  return _ModelRow(
+                    modelName: mName,
+                    accentColor: color,
+                    isFavorite: isFavorite(m),
+                    onTap: () => onModelTap(m),
+                    onFavoriteToggle: () => onToggleFavorite(m),
+                  );
+                },
+              ),
+            ),
+
+          // Bottom safe-area space
+          SizedBox(
+            height: MediaQuery.of(context).padding.bottom + 8,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ModelRow extends StatelessWidget {
+  final String modelName;
+  final Color accentColor;
+  final bool isFavorite;
+  final VoidCallback onTap;
+  final VoidCallback onFavoriteToggle;
+
+  const _ModelRow({
+    required this.modelName,
+    required this.accentColor,
+    required this.isFavorite,
+    required this.onTap,
+    required this.onFavoriteToggle,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        highlightColor: accentColor.withOpacity(0.07),
+        splashColor: accentColor.withOpacity(0.12),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            color: const Color(0xFF141E30).withOpacity(0.92),
+            border: Border.all(
+              color: Colors.white.withOpacity(0.07),
+              width: 1,
+            ),
+          ),
+          child: Row(
+            children: [
+              // Tiny neon dot
+              Container(
+                width: 7,
+                height: 7,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: accentColor.withOpacity(0.85),
+                  boxShadow: [
+                    BoxShadow(
+                        color: accentColor.withOpacity(0.5), blurRadius: 6),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Text(
+                  modelName,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 15.5,
+                    fontWeight: FontWeight.w500,
+                    letterSpacing: 0.2,
+                  ),
+                ),
+              ),
+              GestureDetector(
+                onTap: onFavoriteToggle,
+                child: Padding(
+                  padding: const EdgeInsets.all(8.0),
+                  child: Icon(
+                    isFavorite ? Icons.star_rounded : Icons.star_border_rounded,
+                    color: isFavorite ? const Color(0xFFFFD60A) : Colors.white24,
+                    size: 24,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Icon(
+                Icons.chevron_right_rounded,
+                color: Colors.white.withOpacity(0.35),
+                size: 20,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ─── Loading community page (copied from brand_models_page) ───────────────────
+
+class _LoadingCommunityPage extends StatefulWidget {
+  final String brandName;
+  final String modelName;
+  final String? imageUrl;
+
+  const _LoadingCommunityPage({
+    required this.brandName,
+    required this.modelName,
+    this.imageUrl,
+  });
+
+  @override
+  State<_LoadingCommunityPage> createState() => _LoadingCommunityPageState();
+}
+
+class _LoadingCommunityPageState extends State<_LoadingCommunityPage> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _load());
+  }
+
+  Future<void> _load() async {
+    final community = await getOrCreateCommunity(
+      brandName: widget.brandName,
+      modelName: widget.modelName,
+      imageUrl: widget.imageUrl,
+    );
+    if (!mounted) return;
+    Navigator.of(context).pop(community);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFF0A1628),
+      body: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            CircularProgressIndicator(
+              color: FluxColors.primaryAction,
+              strokeWidth: 2,
+            ),
+            const SizedBox(height: 16),
+            Text(
+              'Gruba katılıyorsunuz…',
+              style: TextStyle(
+                color: FluxColors.textSecondary,
+                fontSize: 14,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

@@ -1,0 +1,14 @@
+# Query: feed_page.dart
+# ContextLines: 1
+
+2 results - 2 files
+
+lib\features\home\main_scaffold.dart:
+  11  import '../feed/create_post_page.dart';
+  12: import '../feed/feed_page.dart';
+  13  import '../news/news_page.dart';
+
+lib\features\root\root_shell.dart:
+  3  import '../../theme.dart';
+  4: import '../feed/feed_page.dart';
+  5  import '../communities/communities_page.dart';

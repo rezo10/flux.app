@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FLUX - Gizlilik Politikası</title>
+    <meta name="description" content="FLUX uygulaması gizlilik politikası ve kişisel verilerin korunması">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.6;
+            color: #e0e0e0;
+            background: linear-gradient(135deg, #0a1628 0%, #1a2332 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: rgba(26, 35, 50, 0.8);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 8px 32px rgba(0, 217, 255, 0.1);
+            border: 1px solid rgba(0, 217, 255, 0.1);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-bottom: 30px;
+            border-bottom: 2px solid rgba(0, 217, 255, 0.2);
+        }
+        
+        .logo {
+            font-size: 48px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #00D9FF 0%, #00FF94 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+        
+        h1 {
+            color: #00D9FF;
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+        
+        .last-updated {
+            color: #888;
+            font-size: 14px;
+        }
+        
+        h2 {
+            color: #00FF94;
+            font-size: 24px;
+            margin: 30px 0 15px;
+            padding-top: 20px;
+        }
+        
+        p, li {
+            margin-bottom: 12px;
+            color: #b0b0b0;
+        }
+        
+        ul {
+            margin-left: 20px;
+            margin-bottom: 20px;
+        }
+        
+        li {
+            margin-bottom: 8px;
+        }
+        
+        .highlight {
+            background: rgba(0, 217, 255, 0.1);
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 3px solid #00D9FF;
+            margin: 20px 0;
+        }
+        
+        a {
+            color: #00D9FF;
+            text-decoration: none;
+        }
+        
+        a:hover {
+            text-decoration: underline;
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: #888;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 24px;
+            }
+            
+            h2 {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">FLUX</div>
+            <h1>Gizlilik Politikası</h1>
+            <p class="last-updated">Son Güncelleme: 17 Şubat 2026</p>
+        </div>
+
+        <h2>1. Topladığımız Bilgiler</h2>
+        <p>FLUX olarak, size daha iyi hizmet verebilmek için aşağıdaki bilgileri topluyoruz:</p>
+        <ul>
+            <li><strong>Hesap Bilgileri:</strong> Email adresi, kullanıcı adı, profil fotoğrafı</li>
+            <li><strong>İçerik:</strong> Paylaştığınız gönderiler, yorumlar, mesajlar</li>
+            <li><strong>Kullanım Verileri:</strong> Uygulamayı nasıl kullandığınıza dair veriler</li>
+            <li><strong>Cihaz Bilgileri:</strong> Cihaz türü, işletim sistemi versiyonu</li>
+            <li><strong>Konum:</strong> Sadece izin verirseniz (opsiyonel)</li>
+        </ul>
+
+        <h2>2. Bilgileri Nasıl Kullanıyoruz</h2>
+        <p>Topladığımız bilgileri şu amaçlarla kullanıyoruz:</p>
+        <ul>
+            <li>Hesabınızı yönetmek ve kimlik doğrulaması yapmak</li>
+            <li>Size kişiselleştirilmiş içerik sunmak</li>
+            <li>Diğer kullanıcılarla iletişim kurmanızı sağlamak</li>
+            <li>Uygulamayı geliştirmek ve hataları düzeltmek</li>
+            <li>Güvenlik ve dolandırıcılık önleme</li>
+            <li>Yasal yükümlülükleri yerine getirmek</li>
+        </ul>
+
+        <h2>3. Bilgi Paylaşımı</h2>
+        <p>Bilgilerinizi üçüncü taraflarla şu durumlarda paylaşabiliriz:</p>
+        <ul>
+            <li><strong>Supabase/Firebase:</strong> Veritabanı ve kimlik doğrulama hizmetleri için</li>
+            <li><strong>Yasal Zorunluluk:</strong> Kanunlar gerektirdiğinde</li>
+            <li><strong>İzninizle:</strong> Açıkça onay verdiğinizde</li>
+        </ul>
+        <div class="highlight">
+            <strong>Önemli:</strong> Bilgilerinizi asla satmıyoruz veya reklam amaçlı kullanmıyoruz.
+        </div>
+
+        <h2>4. Veri Güvenliği</h2>
+        <p>Verilerinizin güvenliği bizim için önceliklidir:</p>
+        <ul>
+            <li>Tüm veriler şifrelenmiş bağlantılar üzerinden iletilir (HTTPS/TLS)</li>
+            <li>Veritabanı güvenlik duvarları ile korunur</li>
+            <li>Düzenli güvenlik güncellemeleri yapılır</li>
+            <li>Sadece yetkili personel verilere erişebilir</li>
+        </ul>
+
+        <h2>5. Haklarınız</h2>
+        <p>Verileriniz üzerinde tam kontrole sahipsiniz:</p>
+        <ul>
+            <li><strong>Erişim Hakkı:</strong> Hangi verilerimizin olduğunu öğrenebilirsiniz</li>
+            <li><strong>Düzeltme Hakkı:</strong> Yanlış bilgileri düzeltebilirsiniz</li>
+            <li><strong>Silme Hakkı:</strong> Hesabınızı ve tüm verilerinizi silebilirsiniz</li>
+            <li><strong>Taşınabilirlik Hakkı:</strong> Verilerinizi dışa aktarabilirsiniz</li>
+            <li><strong>İtiraz Hakkı:</strong> Veri işlemeye itiraz edebilirsiniz</li>
+        </ul>
+
+        <h2>6. Çerezler ve Takip Teknolojileri</h2>
+        <p>Uygulama deneyiminizi geliştirmek için şunları kullanıyoruz:</p>
+        <ul>
+            <li>Oturum çerezleri: Giriş durumunuzu hatırlamak için</li>
+            <li>Analitik: Uygulama kullanımını anlamak için</li>
+            <li>Tercihler: Ayarlarınızı kaydetmek için</li>
+        </ul>
+
+        <h2>7. Çocukların Gizliliği</h2>
+        <p>FLUX, 13 yaşın altındaki çocuklara yönelik değildir. 13 yaşından küçük bir kullanıcıdan bilerek veri toplamıyoruz. Böyle bir durumun farkına varırsak, ilgili verileri derhal sileriz.</p>
+
+        <h2>8. Değişiklikler</h2>
+        <p>Bu gizlilik politikasını zaman zaman güncelleyebiliriz. Önemli değişiklikler olduğunda sizi bilgilendireceğiz. Güncellemeleri düzenli olarak kontrol etmenizi öneririz.</p>
+
+        <h2>9. İletişim</h2>
+        <p>Gizlilik politikamız hakkında sorularınız için:</p>
+        <ul>
+            <li>Email: <a href="mailto:privacy@fluxev.app">privacy@fluxev.app</a></li>
+            <li>Website: <a href="https://fluxev.app">fluxev.app</a></li>
+        </ul>
+        <p>Talebinize 48 saat içinde yanıt vermeye çalışacağız.</p>
+
+        <div class="footer">
+            <p>&copy; 2026 FLUX. Tüm hakları saklıdır.</p>
+            <p><a href="terms-of-service.html">Kullanım Koşulları</a> | <a href="privacy-policy.html">Gizlilik Politikası</a></p>
+        </div>
+    </div>
+</body>
+</html>

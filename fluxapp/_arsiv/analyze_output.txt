@@ -1,0 +1,723 @@
+﻿Analyzing fluxapp...                                            
+
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\auth\email_verification_screen.dart:131:56 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\auth\email_verification_screen.dart:135:60 - deprecated_member_use
+   info - Use 'const' with the constructor to improve performance - lib\features\auth\email_verification_screen.dart:141:34 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\auth\email_verification_screen.dart:161:19 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\auth\email_verification_screen.dart:164:28 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\auth\email_verification_screen.dart:171:19 - prefer_const_constructors
+   info - Use 'const' literals as arguments to constructors of '@immutable' classes - lib\features\auth\email_verification_screen.dart:173:31 - prefer_const_literals_to_create_immutables
+   info - Use 'const' with the constructor to improve performance - lib\features\auth\email_verification_screen.dart:174:23 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\auth\email_verification_screen.dart:177:32 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\auth\email_verification_screen.dart:183:23 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\auth\email_verification_screen.dart:185:32 - prefer_const_constructors
+warning - The left operand can't be null, so the right operand is never executed - lib\features\auth\login_screen.dart:65:32 - dead_null_aware_expression
+   info - Use 'const' with the constructor to improve performance - lib\features\auth\login_screen.dart:152:21 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\auth\login_screen.dart:154:18 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\auth\login_screen.dart:155:20 - prefer_const_constructors
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\auth\login_screen.dart:170:43 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\auth\login_screen.dart:171:45 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\auth\login_screen.dart:186:45 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\auth\login_screen.dart:188:43 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\auth\login_screen.dart:253:57 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\auth\login_screen.dart:256:59 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\auth\login_screen.dart:279:79 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\auth\login_screen.dart:292:83 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\auth\login_screen.dart:326:79 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\auth\login_screen.dart:339:83 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\auth\login_screen.dart:386:78 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\auth\login_screen.dart:392:75 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\auth\login_screen.dart:492:78 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\auth\login_screen.dart:609:45 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\auth\login_screen.dart:614:44 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\auth\privacy_policy_page.dart:21:53 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\auth\privacy_policy_page.dart:24:43 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\auth\privacy_policy_page.dart:177:43 - deprecated_member_use
+warning - The value of the local variable 'username' isn't used - lib\features\auth\profile_setup_screen.dart:60:13 - unused_local_variable
+   info - Use 'const' with the constructor to improve performance - lib\features\auth\register_screen.dart:138:21 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\auth\register_screen.dart:140:18 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\auth\register_screen.dart:141:20 - prefer_const_constructors
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\auth\register_screen.dart:156:43 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\auth\register_screen.dart:157:45 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\auth\register_screen.dart:172:45 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\auth\register_screen.dart:174:43 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\auth\register_screen.dart:489:45 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\auth\register_screen.dart:494:44 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\auth\reset_password_screen.dart:175:37 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\auth\reset_password_screen.dart:177:56 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\auth\terms_of_service_page.dart:21:53 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\auth\terms_of_service_page.dart:24:43 - deprecated_member_use
+   info - Use 'const' with the constructor to improve performance - lib\features\auth\terms_of_service_page.dart:214:23 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\auth\terms_of_service_page.dart:215:32 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\auth\terms_of_service_page.dart:217:34 - prefer_const_constructors
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\auth\terms_of_service_page.dart:255:43 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\charge\charge_market_page.dart:310:35 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\charge\charge_market_page.dart:312:48 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\charge\charge_market_page.dart:319:45 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\charge\charge_market_page.dart:326:49 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\charge\charge_market_page.dart:347:35 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\charge\charge_market_page.dart:349:48 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\charge\charge_market_page.dart:356:45 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\charge\charge_market_page.dart:363:49 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\charge\charge_market_page.dart:419:48 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\charge\charge_market_page.dart:424:35 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\charge\charge_market_page.dart:425:38 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\charge\charge_market_page.dart:435:35 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\charge\charge_market_page.dart:445:49 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\charge\charge_market_page.dart:455:43 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\charge\charge_market_page.dart:456:50 - deprecated_member_use
+warning - A value for optional parameter 'valueSuffix' isn't ever given - lib\features\charge\charge_market_page.dart:493:10 - unused_element_parameter
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\charge\charge_market_page.dart:503:35 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\charge\charge_market_page.dart:505:48 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\charge\charge_market_page.dart:524:51 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\charge\charge_market_page.dart:565:59 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\charge\charge_market_page.dart:627:30 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\charge\charge_market_page.dart:638:45 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\charge\charge_market_page.dart:654:45 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\charge\charge_market_page.dart:679:19 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\charge\charge_market_page.dart:685:27 - deprecated_member_use
+   info - Use 'const' for final variables initialized to a constant value - lib\features\charge\charge_market_page.dart:746:5 - prefer_const_declarations
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\charge\charge_market_page.dart:750:35 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\charge\charge_market_page.dart:752:48 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\charge\charge_market_page.dart:771:51 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\charge\charge_market_page.dart:813:49 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\charge\charge_market_page.dart:823:50 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\charge\charge_market_page.dart:827:60 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\charge\charge_market_page.dart:843:59 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\charge\charge_market_page.dart:889:41 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\charge\charge_market_page.dart:893:35 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\charge\charge_market_page.dart:894:36 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\charge\charge_market_page.dart:916:57 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\charge\charge_market_page.dart:927:53 - deprecated_member_use
+warning - A value for optional parameter 'isPercent' isn't ever given - lib\features\charge\charge_market_page.dart:956:10 - unused_element_parameter
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\charge\charge_market_page.dart:992:41 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\charge\charge_market_page.dart:995:42 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\charge\charge_market_page.dart:995:75 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\charge\charge_market_page.dart:1001:38 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\charge\charge_market_page.dart:1026:57 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\charge\charge_market_page.dart:1036:45 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\charge\charge_market_page.dart:1037:64 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\charge\charge_market_page.dart:1042:57 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\charge\charge_market_page.dart:1048:57 - deprecated_member_use
+   info - The import of 'dart:ui' is unnecessary because all of the used elements are also provided by the import of 'package:flutter/material.dart' - lib\features\communities\brand_models_page.dart:1:8 - unnecessary_import
+warning - Unnecessary cast - lib\features\communities\brand_models_page.dart:108:52 - unnecessary_cast
+   info - Use 'const' with the constructor to improve performance - lib\features\communities\brand_models_page.dart:319:12 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\communities\brand_models_page.dart:321:13 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\communities\brand_models_page.dart:322:16 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\communities\brand_models_page.dart:323:18 - prefer_const_constructors
+   info - Use 'const' literals as arguments to constructors of '@immutable' classes - lib\features\communities\brand_models_page.dart:325:23 - prefer_const_literals_to_create_immutables
+   info - Use 'const' with the constructor to improve performance - lib\features\communities\brand_models_page.dart:326:15 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\communities\brand_models_page.dart:331:15 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\communities\brand_models_page.dart:333:24 - prefer_const_constructors
+warning - The value of the field '_imageWidth' isn't used - lib\features\communities\brand_models_page.dart:365:16 - unused_field
+warning - The value of the field '_imageHeight' isn't used - lib\features\communities\brand_models_page.dart:366:16 - unused_field
+warning - The value of the field '_imageRadius' isn't used - lib\features\communities\brand_models_page.dart:367:16 - unused_field
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\communities\brand_models_page.dart:388:41 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\communities\brand_models_page.dart:391:49 - deprecated_member_use
+warning - The '!' will have no effect because the receiver can't be null - lib\features\communities\brand_models_page.dart:401:41 - unnecessary_non_null_assertion
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\communities\brand_models_page.dart:445:58 - deprecated_member_use
+   info - Use 'const' with the constructor to improve performance - lib\features\communities\brand_models_page.dart:460:17 - prefer_const_constructors
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\communities\brand_models_page.dart:511:26 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\communities\brand_models_page.dart:512:25 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\communities\brand_models_page.dart:517:32 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\communities\brand_models_page.dart:527:33 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\communities\brand_models_page.dart:556:42 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\communities\brand_models_page.dart:561:44 - deprecated_member_use
+   info - Use 'const' with the constructor to improve performance - lib\features\communities\communities_page.dart:213:29 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\communities\communities_page.dart:216:38 - prefer_const_constructors
+   info - Use 'const' literals as arguments to constructors of '@immutable' classes - lib\features\communities\communities_page.dart:240:33 - prefer_const_literals_to_create_immutables
+   info - Use 'const' with the constructor to improve performance - lib\features\communities\communities_page.dart:241:25 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\communities\communities_page.dart:243:34 - prefer_const_constructors
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\communities\communities_page.dart:313:45 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\communities\communities_page.dart:314:45 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\communities\communities_page.dart:315:45 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\communities\communities_page.dart:316:45 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\communities\communities_page.dart:329:41 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\communities\communities_page.dart:330:43 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\communities\communities_page.dart:379:39 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\communities\communities_page.dart:382:47 - deprecated_member_use
+warning - The '!' will have no effect because the receiver can't be null - lib\features\communities\communities_page.dart:393:40 - unnecessary_non_null_assertion
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\communities\communities_page.dart:445:49 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\communities\communities_page.dart:446:52 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\communities\communities_page.dart:451:56 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\communities\communities_page.dart:461:49 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\communities\communities_page.dart:476:43 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\communities\communities_page.dart:481:41 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\communities\communities_page.dart:519:26 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\communities\communities_page.dart:520:25 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\communities\communities_page.dart:525:32 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\communities\communities_page.dart:535:33 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\communities\communities_page.dart:558:35 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\communities\communities_page.dart:559:38 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\communities\communities_page.dart:562:57 - deprecated_member_use
+   info - The import of 'dart:typed_data' is unnecessary because all of the used elements are also provided by the import of 'package:flutter/foundation.dart' - lib\features\communities\community_chat_page.dart:3:8 - unnecessary_import
+   info - The import of 'dart:ui' is unnecessary because all of the used elements are also provided by the import of 'package:flutter/cupertino.dart' - lib\features\communities\community_chat_page.dart:4:8 - unnecessary_import
+   info - The imported package 'supabase' isn't a dependency of the importing package - lib\features\communities\community_chat_page.dart:13:8 - depend_on_referenced_packages
+   info - 'onPopInvoked' is deprecated and shouldn't be used. Use onPopInvokedWithResult instead. This feature was deprecated after v3.22.0-12.0.pre - lib\features\communities\community_chat_page.dart:170:7 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\communities\community_chat_page.dart:231:43 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\communities\community_chat_page.dart:289:44 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\communities\community_chat_page.dart:290:44 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\communities\community_chat_page.dart:321:40 - deprecated_member_use
+   info - Unnecessary braces in a string interpolation - lib\features\communities\community_chat_page.dart:361:30 - unnecessary_brace_in_string_interps
+   info - Unnecessary braces in a string interpolation - lib\features\communities\community_chat_page.dart:361:43 - unnecessary_brace_in_string_interps
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\communities\community_chat_page.dart:411:47 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\communities\community_chat_page.dart:546:45 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\communities\community_chat_page.dart:547:45 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\communities\community_chat_page.dart:548:45 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\communities\community_chat_page.dart:549:45 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\communities\community_chat_page.dart:563:41 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\communities\community_chat_page.dart:564:43 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\communities\community_chat_page.dart:706:51 - deprecated_member_use
+   info - Use 'const' with the constructor to improve performance - lib\features\communities\community_chat_page.dart:721:13 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\communities\community_chat_page.dart:723:22 - prefer_const_constructors
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\communities\community_chat_page.dart:734:70 - deprecated_member_use
+   info - Use 'const' with the constructor to improve performance - lib\features\communities\community_chat_page.dart:746:13 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\communities\community_chat_page.dart:748:22 - prefer_const_constructors
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\communities\community_chat_page.dart:760:70 - deprecated_member_use
+   info - Use 'const' with the constructor to improve performance - lib\features\communities\community_chat_page.dart:774:17 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\communities\community_chat_page.dart:776:26 - prefer_const_constructors
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\communities\community_chat_page.dart:794:59 - deprecated_member_use
+   info - Use 'const' with the constructor to improve performance - lib\features\communities\community_chat_page.dart:800:27 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\communities\community_chat_page.dart:804:36 - prefer_const_constructors
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\communities\community_chat_page.dart:856:49 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\communities\community_chat_page.dart:1120:53 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\communities\community_chat_page.dart:1129:55 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\communities\community_chat_page.dart:1136:57 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\communities\community_chat_page.dart:1152:55 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\communities\community_chat_page.dart:1222:33 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\communities\community_chat_page.dart:1224:43 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\communities\community_chat_page.dart:1234:66 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\communities\community_chat_page.dart:1238:63 - deprecated_member_use
+   info - Use 'const' with the constructor to improve performance - lib\features\communities\community_chat_page.dart:1392:15 - prefer_const_constructors
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\communities\community_chat_page.dart:1437:40 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\communities\community_chat_page.dart:1438:40 - deprecated_member_use
+   info - Use 'const' with the constructor to improve performance - lib\features\communities\community_chat_page.dart:1457:17 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\communities\community_chat_page.dart:1465:26 - prefer_const_constructors
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\communities\community_chat_page.dart:1475:53 - deprecated_member_use
+   info - Don't invoke 'print' in production code - lib\features\communities\community_chat_page.dart:1623:7 - avoid_print
+   info - Use 'const' with the constructor to improve performance - lib\features\communities\community_chat_page.dart:1714:29 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\communities\community_chat_page.dart:1757:46 - prefer_const_constructors
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\communities\community_chat_page.dart:1769:54 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\communities\community_chat_page.dart:1770:54 - deprecated_member_use
+   info - Use 'const' with the constructor to improve performance - lib\features\communities\community_chat_page.dart:1787:36 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\communities\community_chat_page.dart:1831:36 - prefer_const_constructors
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\communities\community_chat_page.dart:1863:55 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\communities\community_chat_page.dart:1880:63 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\communities\community_chat_page.dart:1887:65 - deprecated_member_use
+   info - Don't invoke 'print' in production code - lib\features\communities\community_chat_page.dart:2039:9 - avoid_print
+   info - Don't invoke 'print' in production code - lib\features\communities\community_chat_page.dart:2072:11 - avoid_print
+warning - The receiver can't be null, so the null-aware operator '?[' is unnecessary - lib\features\communities\community_chat_page.dart:2095:37 - invalid_null_aware_operator
+warning - The receiver can't be null, so the null-aware operator '?[' is unnecessary - lib\features\communities\community_chat_page.dart:2096:38 - invalid_null_aware_operator
+warning - The declaration '_scrollToMessageId' isn't referenced - lib\features\communities\community_chat_page.dart:2408:8 - unused_element
+   info - Use 'const' with the constructor to improve performance - lib\features\communities\community_chat_page.dart:2424:16 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\communities\community_chat_page.dart:2426:18 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\communities\community_chat_page.dart:2437:20 - prefer_const_constructors
+   info - Use 'const' literals as arguments to constructors of '@immutable' classes - lib\features\communities\community_chat_page.dart:2439:25 - prefer_const_literals_to_create_immutables
+   info - Use 'const' with the constructor to improve performance - lib\features\communities\community_chat_page.dart:2440:17 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\communities\community_chat_page.dart:2442:17 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\communities\community_chat_page.dart:2444:26 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\communities\community_chat_page.dart:2458:20 - prefer_const_constructors
+   info - Use 'const' literals as arguments to constructors of '@immutable' classes - lib\features\communities\community_chat_page.dart:2460:25 - prefer_const_literals_to_create_immutables
+   info - Use 'const' with the constructor to improve performance - lib\features\communities\community_chat_page.dart:2461:17 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\communities\community_chat_page.dart:2463:17 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\communities\community_chat_page.dart:2465:26 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\communities\community_chat_page.dart:2477:18 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\communities\community_chat_page.dart:2479:20 - prefer_const_constructors
+   info - Don't invoke 'print' in production code - lib\features\communities\community_chat_page.dart:2510:7 - avoid_print
+   info - Don't invoke 'print' in production code - lib\features\communities\community_chat_page.dart:2558:7 - avoid_print
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\communities\community_chat_page.dart:2643:55 - deprecated_member_use
+warning - Unnecessary cast - lib\features\communities\community_chat_page.dart:2703:72 - unnecessary_cast
+   info - The 'if' statement could be replaced by a null-aware assignment - lib\features\communities\community_chat_page.dart:2732:25 - prefer_conditional_assignment
+warning - Unnecessary cast - lib\features\communities\community_chat_page.dart:2738:79 - unnecessary_cast
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\communities\community_chat_page.dart:2933:31 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\communities\community_chat_page.dart:2965:37 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\communities\community_chat_page.dart:2966:40 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\communities\community_chat_page.dart:2970:42 - deprecated_member_use
+   info - Use 'const' with the constructor to improve performance - lib\features\communities\community_chat_page.dart:3018:45 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\communities\community_chat_page.dart:3020:30 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\communities\community_chat_page.dart:3021:32 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\communities\community_chat_page.dart:3051:26 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\communities\community_chat_page.dart:3054:28 - prefer_const_constructors
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\communities\community_chat_page.dart:3062:39 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\communities\community_chat_page.dart:3074:43 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\communities\community_chat_page.dart:3153:38 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\communities\community_chat_page.dart:3154:32 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\communities\community_chat_page.dart:3234:46 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\communities\community_chat_page.dart:3234:79 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\communities\community_chat_page.dart:3293:50 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\communities\community_chat_page.dart:3308:35 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\communities\community_chat_page.dart:3349:55 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\communities\community_chat_page.dart:3350:46 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\communities\community_chat_page.dart:3353:73 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\communities\community_chat_page.dart:3360:49 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\communities\community_chat_page.dart:3525:50 - deprecated_member_use
+warning - A value for optional parameter 'key' isn't ever given - lib\features\communities\community_chat_page.dart:3548:11 - unused_element_parameter
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\communities\community_chat_page.dart:3561:33 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\communities\community_chat_page.dart:3622:35 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\communities\community_chat_page.dart:3624:48 - deprecated_member_use
+   info - Use 'const' with the constructor to improve performance - lib\features\communities\community_chat_page.dart:3654:26 - prefer_const_constructors
+warning - The value of the local variable 'bottomPadding' isn't used - lib\features\feed\comments_page.dart:108:11 - unused_local_variable
+warning - The declaration '_formatTimeAgo' isn't referenced - lib\features\feed\comments_page.dart:193:17 - unused_element
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\feed\comments_page.dart:290:51 - deprecated_member_use
+   info - Use 'const' with the constructor to improve performance - lib\features\feed\comments_sheet.dart:1062:26 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\feed\comments_sheet.dart:1340:26 - prefer_const_constructors
+warning - Two keys in a map literal shouldn't be equal - lib\features\feed\create_post_page.dart:190:11 - equal_keys_in_map
+warning - Two keys in a map literal shouldn't be equal - lib\features\feed\create_post_page.dart:191:11 - equal_keys_in_map
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\feed\create_post_page.dart:326:57 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\feed\create_post_page.dart:331:53 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\feed\create_post_page.dart:378:39 - deprecated_member_use
+   info - Use 'const' with the constructor to improve performance - lib\features\feed\create_post_page.dart:413:17 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\feed\create_post_page.dart:414:26 - prefer_const_constructors
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\feed\create_post_page.dart:452:37 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\feed\create_post_page.dart:456:44 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\feed\create_post_page.dart:495:59 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\feed\create_post_page.dart:524:48 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\feed\create_post_page.dart:529:35 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\feed\create_post_page.dart:530:38 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\feed\create_post_page.dart:541:35 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\feed\create_post_page.dart:562:53 - deprecated_member_use
+warning - Unused import: '../../widgets/empty_state.dart' - lib\features\feed\feed_page.dart:8:8 - unused_import
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\feed\feed_page.dart:445:55 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\feed\feed_page.dart:479:55 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\feed\feed_page.dart:512:70 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\feed\feed_page.dart:534:45 - deprecated_member_use
+   info - Use 'const' with the constructor to improve performance - lib\features\feed\feed_page.dart:579:27 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\feed\feed_page.dart:580:27 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\feed\feed_page.dart:594:36 - prefer_const_constructors
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\feed\feed_page.dart:730:67 - deprecated_member_use
+   info - Use 'const' with the constructor to improve performance - lib\features\feed\feed_page.dart:777:38 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\feed\feed_page.dart:793:20 - prefer_const_constructors
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\feed\feed_page.dart:805:39 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\feed\feed_page.dart:807:43 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\feed\feed_page.dart:819:45 - deprecated_member_use
+   info - Use 'const' with the constructor to improve performance - lib\features\feed\feed_page.dart:825:23 - prefer_const_constructors
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\feed\feed_page.dart:875:49 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\feed\feed_page.dart:901:51 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\feed\feed_page.dart:908:53 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\feed\post_card.dart:144:39 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\feed\post_card.dart:150:39 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\feed\post_card.dart:232:53 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\feed\post_card.dart:273:43 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\feed\post_card.dart:307:60 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\feed\post_card.dart:398:31 - deprecated_member_use
+   info - Use 'const' with the constructor to improve performance - lib\features\feed\post_card.dart:409:19 - prefer_const_constructors
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\feed\post_card.dart:415:43 - deprecated_member_use
+   info - Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check - lib\features\feed\post_card.dart:568:28 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check - lib\features\feed\post_card.dart:573:28 - use_build_context_synchronously
+   info - 'Share' is deprecated and shouldn't be used. Use SharePlus instead - lib\features\feed\post_card.dart:643:13 - deprecated_member_use
+   info - 'share' is deprecated and shouldn't be used. Use SharePlus.instance.share() instead - lib\features\feed\post_card.dart:643:19 - deprecated_member_use
+   info - Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check - lib\features\feed\post_card.dart:705:28 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check - lib\features\feed\post_card.dart:711:28 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check - lib\features\feed\post_card.dart:725:28 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check - lib\features\feed\post_card.dart:731:28 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check - lib\features\feed\post_card.dart:796:28 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check - lib\features\feed\post_card.dart:801:28 - use_build_context_synchronously
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\feed\post_card.dart:835:32 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\feed\post_card.dart:847:33 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\feed\post_card.dart:848:33 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\feed\post_card.dart:854:31 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\feed\post_card.dart:855:31 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\feed\post_card.dart:859:32 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\feed\post_card.dart:860:32 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\feed\post_card.dart:864:40 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\feed\vehicle_selector_sheet.dart:108:48 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\feed\vehicle_selector_sheet.dart:117:47 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\feed\vehicle_selector_sheet.dart:145:50 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\feed\vehicle_selector_sheet.dart:183:54 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\feed\vehicle_selector_sheet.dart:241:41 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\feed\vehicle_selector_sheet.dart:243:66 - deprecated_member_use
+   info - Use 'const' with the constructor to improve performance - lib\features\feed\vehicle_selector_sheet.dart:258:19 - prefer_const_constructors
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\feed\vehicle_selector_sheet.dart:275:51 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\feed\vehicle_selector_sheet.dart:318:26 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\feed\vehicle_selector_sheet.dart:319:25 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\feed\vehicle_selector_sheet.dart:324:32 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\feed\vehicle_selector_sheet.dart:334:33 - deprecated_member_use
+   info - Don't use 'BuildContext's across async gaps - lib\features\home\main_scaffold.dart:186:7 - use_build_context_synchronously
+   info - Use 'const' with the constructor to improve performance - lib\features\home\main_scaffold.dart:252:29 - prefer_const_constructors
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\home\main_scaffold.dart:274:53 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\home\main_scaffold.dart:276:55 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\home\main_scaffold.dart:313:71 - deprecated_member_use
+   info - Use 'const' with the constructor to improve performance - lib\features\home\main_scaffold.dart:319:27 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\home\main_scaffold.dart:320:35 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\home\main_scaffold.dart:321:41 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\home\main_scaffold.dart:324:27 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\home\main_scaffold.dart:325:35 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\home\main_scaffold.dart:326:41 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\home\main_scaffold.dart:329:27 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\home\main_scaffold.dart:330:35 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\home\main_scaffold.dart:331:41 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\home\main_scaffold.dart:345:27 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\home\main_scaffold.dart:346:35 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\home\main_scaffold.dart:347:41 - prefer_const_constructors
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\home\main_scaffold.dart:377:36 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\home\main_scaffold.dart:401:52 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\home\main_scaffold.dart:495:37 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\home\main_scaffold.dart:497:50 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\home\main_scaffold.dart:537:56 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\home\main_scaffold.dart:580:52 - deprecated_member_use
+   info - Use 'const' with the constructor to improve performance - lib\features\messages\conversations_page.dart:189:29 - prefer_const_constructors
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\messages\conversations_page.dart:243:73 - deprecated_member_use
+   info - Use 'const' with the constructor to improve performance - lib\features\messages\conversations_page.dart:297:47 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\messages\conversations_page.dart:299:56 - prefer_const_constructors
+   info - Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check - lib\features\messages\conversations_page.dart:350:62 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check - lib\features\messages\conversations_page.dart:360:62 - use_build_context_synchronously
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\messages\conversations_page.dart:429:78 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\messages\conversations_page.dart:430:78 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\messages\conversations_page.dart:444:81 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\messages\conversations_page.dart:466:82 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\messages\conversations_page.dart:477:75 - deprecated_member_use
+   info - The import of 'dart:typed_data' is unnecessary because all of the used elements are also provided by the import of 'package:flutter/foundation.dart' - lib\features\messages\direct_chat_page.dart:2:8 - unnecessary_import
+   info - The imported package 'supabase' isn't a dependency of the importing package - lib\features\messages\direct_chat_page.dart:11:8 - depend_on_referenced_packages
+warning - The value of the field '_isOnline' isn't used - lib\features\messages\direct_chat_page.dart:71:8 - unused_field
+warning - Unnecessary cast - lib\features\messages\direct_chat_page.dart:108:20 - unnecessary_cast
+warning - The receiver can't be null, so the null-aware operator '?[' is unnecessary - lib\features\messages\direct_chat_page.dart:183:46 - invalid_null_aware_operator
+   info - Use 'const' with the constructor to improve performance - lib\features\messages\direct_chat_page.dart:442:16 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\messages\direct_chat_page.dart:444:18 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\messages\direct_chat_page.dart:455:20 - prefer_const_constructors
+   info - Use 'const' literals as arguments to constructors of '@immutable' classes - lib\features\messages\direct_chat_page.dart:457:25 - prefer_const_literals_to_create_immutables
+   info - Use 'const' with the constructor to improve performance - lib\features\messages\direct_chat_page.dart:458:17 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\messages\direct_chat_page.dart:460:17 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\messages\direct_chat_page.dart:462:26 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\messages\direct_chat_page.dart:476:20 - prefer_const_constructors
+   info - Use 'const' literals as arguments to constructors of '@immutable' classes - lib\features\messages\direct_chat_page.dart:478:25 - prefer_const_literals_to_create_immutables
+   info - Use 'const' with the constructor to improve performance - lib\features\messages\direct_chat_page.dart:479:17 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\messages\direct_chat_page.dart:481:17 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\messages\direct_chat_page.dart:483:26 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\messages\direct_chat_page.dart:495:18 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\messages\direct_chat_page.dart:497:20 - prefer_const_constructors
+   info - Don't invoke 'print' in production code - lib\features\messages\direct_chat_page.dart:529:7 - avoid_print
+   info - Don't invoke 'print' in production code - lib\features\messages\direct_chat_page.dart:577:7 - avoid_print
+warning - The declaration '_scrollToMessageId' isn't referenced - lib\features\messages\direct_chat_page.dart:664:8 - unused_element
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\messages\direct_chat_page.dart:779:65 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\messages\direct_chat_page.dart:783:61 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\messages\direct_chat_page.dart:893:48 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\messages\direct_chat_page.dart:976:63 - deprecated_member_use
+warning - The '!' will have no effect because the receiver can't be null - lib\features\messages\direct_chat_page.dart:1017:63 - unnecessary_non_null_assertion
+warning - Unnecessary cast - lib\features\messages\direct_chat_page.dart:1090:39 - unnecessary_cast
+warning - Unnecessary cast - lib\features\messages\direct_chat_page.dart:1167:45 - unnecessary_cast
+   info - Use 'const' with the constructor to improve performance - lib\features\messages\direct_chat_page.dart:1283:29 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\messages\direct_chat_page.dart:1289:38 - prefer_const_constructors
+warning - A value for optional parameter 'key' isn't ever given - lib\features\messages\direct_chat_page.dart:1368:11 - unused_element_parameter
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\messages\direct_chat_page.dart:1381:33 - deprecated_member_use
+   info - Use 'const' with the constructor to improve performance - lib\features\messages\direct_chat_page.dart:1406:31 - prefer_const_constructors
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\messages\direct_chat_page.dart:1442:35 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\messages\direct_chat_page.dart:1444:48 - deprecated_member_use
+   info - Use 'const' with the constructor to improve performance - lib\features\messages\direct_chat_page.dart:1474:26 - prefer_const_constructors
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\messages\direct_chat_page.dart:1589:50 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\messages\direct_chat_page.dart:1621:40 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\messages\direct_chat_page.dart:1623:59 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\messages\direct_chat_page.dart:1692:31 - deprecated_member_use
+   info - Use 'const' with the constructor to improve performance - lib\features\messages\direct_chat_page.dart:1797:45 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\messages\direct_chat_page.dart:1799:30 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\messages\direct_chat_page.dart:1800:32 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\messages\direct_chat_page.dart:1830:26 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\messages\direct_chat_page.dart:1833:28 - prefer_const_constructors
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\messages\direct_chat_page.dart:1841:39 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\messages\direct_chat_page.dart:1853:43 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\messages\direct_chat_page.dart:1932:38 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\messages\direct_chat_page.dart:1933:32 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\messages\direct_chat_page.dart:2010:46 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\messages\direct_chat_page.dart:2010:79 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\messages\direct_chat_page.dart:2069:50 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\messages\direct_chat_page.dart:2084:35 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\messages\direct_chat_page.dart:2125:55 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\messages\direct_chat_page.dart:2126:46 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\messages\direct_chat_page.dart:2129:73 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\messages\direct_chat_page.dart:2136:49 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\news\news_page.dart:95:57 - deprecated_member_use
+   info - Use 'const' with the constructor to improve performance - lib\features\news\news_page.dart:98:23 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\news\news_page.dart:100:32 - prefer_const_constructors
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\news\news_page.dart:122:57 - deprecated_member_use
+   info - Use 'const' with the constructor to improve performance - lib\features\news\news_page.dart:125:23 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\news\news_page.dart:127:32 - prefer_const_constructors
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\news\news_page.dart:139:59 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\news\news_page.dart:207:49 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\news\news_page.dart:212:39 - deprecated_member_use
+warning - The '!' will have no effect because the receiver can't be null - lib\features\news\news_page.dart:228:45 - unnecessary_non_null_assertion
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\news\news_page.dart:262:61 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\news\news_page.dart:284:43 - deprecated_member_use
+warning - The '!' will have no effect because the receiver can't be null - lib\features\news\news_page.dart:320:47 - unnecessary_non_null_assertion
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\news\news_page.dart:336:45 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\news\news_page.dart:367:59 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\news\news_page.dart:387:55 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\news\news_page.dart:419:43 - deprecated_member_use
+   info - Statements in an if should be enclosed in a block - lib\features\profile\blocked_users_page.dart:57:20 - curly_braces_in_flow_control_structures
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\blocked_users_page.dart:126:21 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\blocked_users_page.dart:127:30 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\blocked_users_page.dart:129:32 - prefer_const_constructors
+   info - The import of 'dart:typed_data' is unnecessary because all of the used elements are also provided by the import of 'package:flutter/foundation.dart' - lib\features\profile\edit_profile_sheet.dart:1:8 - unnecessary_import
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\edit_profile_sheet.dart:219:51 - deprecated_member_use
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\edit_profile_sheet.dart:285:13 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\edit_profile_sheet.dart:287:22 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\edit_profile_sheet.dart:298:29 - prefer_const_constructors
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\edit_profile_sheet.dart:304:47 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\edit_profile_sheet.dart:307:74 - deprecated_member_use
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\feedback_dialog.dart:96:14 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\feedback_dialog.dart:98:16 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\feedback_dialog.dart:109:13 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\feedback_dialog.dart:111:22 - prefer_const_constructors
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\feedback_dialog.dart:121:51 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\feedback_dialog.dart:123:68 - deprecated_member_use
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\feedback_dialog.dart:139:13 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\feedback_dialog.dart:141:22 - prefer_const_constructors
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\feedback_dialog.dart:154:70 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\feedback_dialog.dart:156:55 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\feedback_dialog.dart:159:74 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\feedback_dialog.dart:163:74 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\feedback_dialog.dart:178:64 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\feedback_dialog.dart:202:76 - deprecated_member_use
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\feedback_dialog.dart:217:18 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\feedback_dialog.dart:217:39 - prefer_const_constructors
+warning - Unnecessary cast - lib\features\profile\profile_page.dart:28:50 - unnecessary_cast
+warning - Unnecessary cast - lib\features\profile\profile_page.dart:160:37 - unnecessary_cast
+warning - Unnecessary cast - lib\features\profile\profile_page.dart:161:34 - unnecessary_cast
+warning - Unnecessary cast - lib\features\profile\profile_page.dart:162:42 - unnecessary_cast
+   info - Statements in an if should be enclosed in a block - lib\features\profile\profile_page.dart:303:20 - curly_braces_in_flow_control_structures
+warning - Unnecessary cast - lib\features\profile\profile_page.dart:321:45 - unnecessary_cast
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\profile_page.dart:440:35 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\profile_page.dart:457:53 - deprecated_member_use
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\profile_page.dart:462:17 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\profile_page.dart:464:26 - prefer_const_constructors
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\profile_page.dart:475:55 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\profile_page.dart:495:65 - deprecated_member_use
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\profile_page.dart:498:38 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\profile_page.dart:501:29 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\profile_page.dart:503:38 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\profile_page.dart:510:29 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\profile_page.dart:518:17 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\profile_page.dart:520:26 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\profile_page.dart:522:28 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\profile_page.dart:524:30 - prefer_const_constructors
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\profile_page.dart:537:55 - deprecated_member_use
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\profile_page.dart:547:36 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\profile_page.dart:549:38 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\profile_page.dart:551:38 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\profile_page.dart:553:38 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\profile_page.dart:558:40 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\profile_page.dart:558:61 - prefer_const_constructors
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\profile_page.dart:573:65 - deprecated_member_use
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\profile_page.dart:576:38 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\profile_page.dart:579:29 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\profile_page.dart:581:38 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\profile_page.dart:588:29 - prefer_const_constructors
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\profile_page.dart:599:55 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\profile_page.dart:612:65 - deprecated_member_use
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\profile_page.dart:615:38 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\profile_page.dart:622:29 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\profile_page.dart:624:38 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\profile_page.dart:631:29 - prefer_const_constructors
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\profile_page.dart:646:55 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\profile_page.dart:665:65 - deprecated_member_use
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\profile_page.dart:668:38 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\profile_page.dart:671:29 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\profile_page.dart:673:38 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\profile_page.dart:680:29 - prefer_const_constructors
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\profile_page.dart:691:42 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\profile_page.dart:707:54 - deprecated_member_use
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\profile_page.dart:710:38 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\profile_page.dart:713:29 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\profile_page.dart:715:38 - prefer_const_constructors
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\profile_page.dart:722:84 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\profile_page.dart:733:39 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\profile_page.dart:746:51 - deprecated_member_use
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\profile_page.dart:749:38 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\profile_page.dart:752:29 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\profile_page.dart:754:38 - prefer_const_constructors
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\profile_page.dart:761:81 - deprecated_member_use
+   info - Don't use 'BuildContext's across async gaps - lib\features\profile\profile_page.dart:784:18 - use_build_context_synchronously
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\profile_page.dart:796:16 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\profile_page.dart:798:18 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\profile_page.dart:800:18 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\profile_page.dart:802:18 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\profile_page.dart:807:20 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\profile_page.dart:807:42 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\profile_page.dart:811:20 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\profile_page.dart:811:39 - prefer_const_constructors
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\profile_page.dart:850:35 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\profile_page.dart:866:51 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\profile_page.dart:876:57 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\profile_page.dart:892:59 - deprecated_member_use
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\profile_page.dart:895:40 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\profile_page.dart:898:31 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\profile_page.dart:900:40 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\profile_page.dart:907:31 - prefer_const_constructors
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\profile_page.dart:915:57 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\profile_page.dart:931:53 - deprecated_member_use
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\profile_page.dart:934:40 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\profile_page.dart:937:31 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\profile_page.dart:939:40 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\profile_page.dart:946:31 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\profile_page.dart:973:16 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\profile_page.dart:975:18 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\profile_page.dart:977:18 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\profile_page.dart:979:18 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\profile_page.dart:984:20 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\profile_page.dart:984:42 - prefer_const_constructors
+   info - Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check - lib\features\profile\profile_page.dart:999:28 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check - lib\features\profile\profile_page.dart:1002:20 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check - lib\features\profile\profile_page.dart:1005:28 - use_build_context_synchronously
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\profile_page.dart:1029:14 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\profile_page.dart:1031:15 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\profile_page.dart:1032:18 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\profile_page.dart:1034:20 - prefer_const_constructors
+warning - The value of the local variable 'effectiveUserId' isn't used - lib\features\profile\profile_page.dart:1041:13 - unused_local_variable
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\profile_page.dart:1074:40 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\profile_page.dart:1075:40 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\profile_page.dart:1076:40 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\profile_page.dart:1093:51 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\profile_page.dart:1096:55 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\profile_page.dart:1110:53 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\profile_page.dart:1127:59 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\profile_page.dart:1136:59 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\profile_page.dart:1151:53 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\profile_page.dart:1154:55 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\profile_page.dart:1158:57 - deprecated_member_use
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\profile_page.dart:1174:13 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\profile_page.dart:1178:22 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\profile_page.dart:1179:24 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\profile_page.dart:1182:26 - prefer_const_constructors
+   info - The local variable '_primaryAccent' starts with an underscore - lib\features\profile\profile_page.dart:1231:11 - no_leading_underscores_for_local_identifiers
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\profile_page.dart:1347:41 - prefer_const_constructors
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\profile_page.dart:1382:65 - deprecated_member_use
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\profile_page.dart:1441:30 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\profile_page.dart:1441:44 - prefer_const_constructors
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\profile_page.dart:1464:63 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\profile_page.dart:1471:65 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\profile_page.dart:1600:55 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\profile_page.dart:1627:72 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\profile_page.dart:1699:45 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\profile_page.dart:1707:34 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\profile_page.dart:1709:42 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\profile_page.dart:1719:47 - deprecated_member_use
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\profile_page.dart:1722:13 - prefer_const_constructors
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\profile_page.dart:1735:49 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\profile_page.dart:1750:43 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\profile_page.dart:1758:32 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\profile_page.dart:1760:40 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\profile_page.dart:1770:45 - deprecated_member_use
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\profile_page.dart:1773:11 - prefer_const_constructors
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\profile_page.dart:1786:47 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\profile_page.dart:1795:32 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\profile_page.dart:1823:33 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\profile_page.dart:1852:34 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\profile_page.dart:1853:34 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\profile_page.dart:1882:49 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\profile_page.dart:1887:49 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\profile_page.dart:1897:47 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\profile_page.dart:1917:45 - deprecated_member_use
+   info - Don't invoke 'print' in production code - lib\features\profile\profile_page.dart:2010:5 - avoid_print
+   info - Don't invoke 'print' in production code - lib\features\profile\profile_page.dart:2012:5 - avoid_print
+   info - Don't invoke 'print' in production code - lib\features\profile\profile_page.dart:2025:7 - avoid_print
+   info - Don't invoke 'print' in production code - lib\features\profile\profile_page.dart:2031:9 - avoid_print
+   info - Don't invoke 'print' in production code - lib\features\profile\profile_page.dart:2040:7 - avoid_print
+   info - Don't invoke 'print' in production code - lib\features\profile\profile_page.dart:2043:7 - avoid_print
+   info - Don't invoke 'print' in production code - lib\features\profile\profile_page.dart:2044:7 - avoid_print
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\profile_page.dart:2112:49 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\profile_page.dart:2160:69 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\profile_page.dart:2225:39 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\profile_page.dart:2227:64 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\profile_page.dart:2264:59 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\profile_page.dart:2273:49 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\profile_page.dart:2288:24 - deprecated_member_use
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\profile_page.dart:2291:14 - prefer_const_constructors
+warning - A value for optional parameter 'iconColor' isn't ever given - lib\features\profile\profile_page.dart:2334:10 - unused_element_parameter
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\profile_page.dart:2365:22 - prefer_const_constructors
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\profile_page.dart:2395:33 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\profile_page.dart:2398:35 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\profile_page.dart:2508:37 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\profile_page.dart:2522:51 - deprecated_member_use
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\profile_page.dart:2527:15 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\profile_page.dart:2529:24 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\profile_page.dart:2537:15 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\profile_page.dart:2539:24 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\profile_page.dart:2555:30 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\profile_page.dart:2558:36 - prefer_const_constructors
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\profile_page.dart:2560:58 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\profile_page.dart:2568:70 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\profile_page.dart:2572:82 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\profile_page.dart:2578:57 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\profile_page.dart:2591:67 - deprecated_member_use
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\profile_page.dart:2594:40 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\profile_page.dart:2599:40 - prefer_const_constructors
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\select_brand_page.dart:117:40 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\select_brand_page.dart:118:40 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\select_brand_page.dart:122:45 - deprecated_member_use
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\select_brand_page.dart:128:17 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\select_brand_page.dart:134:17 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\select_brand_page.dart:135:26 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\select_brand_page.dart:137:28 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\select_brand_page.dart:146:19 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\features\profile\select_brand_page.dart:149:28 - prefer_const_constructors
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\select_brand_page.dart:158:49 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\select_brand_page.dart:221:61 - deprecated_member_use
+warning - Unnecessary cast - lib\features\profile\select_brand_page.dart:292:52 - unnecessary_cast
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\select_brand_page.dart:453:41 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\select_brand_page.dart:456:49 - deprecated_member_use
+warning - The '!' will have no effect because the receiver can't be null - lib\features\profile\select_brand_page.dart:469:47 - unnecessary_non_null_assertion
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\select_brand_page.dart:502:51 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\select_brand_page.dart:550:39 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\select_brand_page.dart:553:47 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\select_brand_page.dart:586:49 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\select_brand_page.dart:601:43 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\select_brand_page.dart:606:41 - deprecated_member_use
+warning - The declaration '_ModelTile' isn't referenced - lib\features\profile\select_brand_page.dart:613:7 - unused_element
+warning - A value for optional parameter 'imageUrl' isn't ever given - lib\features\profile\select_brand_page.dart:620:10 - unused_element_parameter
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\select_brand_page.dart:636:39 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\select_brand_page.dart:639:47 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\select_brand_page.dart:670:49 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\select_brand_page.dart:685:43 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\select_brand_page.dart:690:41 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\root\root_shell.dart:37:46 - deprecated_member_use
+warning - The value of the field '_lastCountCacheAt' isn't used - lib\services\community_unread_service.dart:24:20 - unused_field
+warning - Unused import: '../supabase_client.dart' - lib\services\in_app_notification_service.dart:2:8 - unused_import
+warning - Unused import: '../theme.dart' - lib\services\in_app_notification_service.dart:3:8 - unused_import
+   info - Don't use 'BuildContext's across async gaps - lib\services\notification_service.dart:232:35 - use_build_context_synchronously
+   info - Use 'const' with the constructor to improve performance - lib\services\sound_service.dart:16:18 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance - lib\supabase_client.dart:30:18 - prefer_const_constructors
+   info - 'background' is deprecated and shouldn't be used. Use surface instead. This feature was deprecated after v3.18.0-0.1.pre - lib\theme.dart:137:7 - deprecated_member_use
+   info - Use 'const' with the constructor to improve performance - lib\theme.dart:166:21 - prefer_const_constructors
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\theme.dart:175:47 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\chat_input_bar.dart:107:43 - deprecated_member_use
+   info - Use 'const' with the constructor to improve performance - lib\widgets\chat_input_bar.dart:110:28 - prefer_const_constructors
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\chat_input_bar.dart:133:43 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\chat_input_bar.dart:213:55 - deprecated_member_use
+   info - Use 'const' with the constructor to improve performance - lib\widgets\chat_input_bar.dart:218:26 - prefer_const_constructors
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\chat_input_bar.dart:241:46 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\chat_input_bar.dart:242:46 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\chat_input_bar.dart:245:55 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\chat_input_bar.dart:273:63 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\chat_input_bar.dart:315:80 - deprecated_member_use
+   info - Use 'const' with the constructor to improve performance - lib\widgets\flux_background.dart:30:18 - prefer_const_constructors
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\flux_background.dart:48:43 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\flux_background.dart:49:41 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\flux_background.dart:64:41 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\flux_background.dart:66:43 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\in_app_notification_overlay.dart:113:40 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\in_app_notification_overlay.dart:114:48 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\in_app_notification_overlay.dart:118:48 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\in_app_notification_overlay.dart:123:50 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\in_app_notification_overlay.dart:128:41 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\in_app_notification_overlay.dart:162:65 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\in_app_notification_overlay.dart:177:56 - deprecated_member_use
+   info - Use 'const' with the constructor to improve performance - lib\widgets\in_app_notification_overlay.dart:179:32 - prefer_const_constructors
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\in_app_notification_overlay.dart:206:42 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\in_app_notification_overlay.dart:252:19 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\in_app_notification_overlay.dart:253:19 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\in_app_notification_overlay.dart:257:24 - deprecated_member_use
+warning - The '!' will have no effect because the receiver can't be null - lib\widgets\stacked_avatar.dart:64:70 - unnecessary_non_null_assertion
+
+flutter : 705 issues found. (
+ran in 1.8s)
+At line:1 char:1
++ flutter analyze 2>&1 | Out-
+File -FilePath "analyze_outpu
+t.txt" -Encod ...
++ ~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo           
+   : NotSpecified: (705 iss  
+  ues found. (ran in 1.8s)   
+ :String) [], RemoteExcep    
+tion
+    + FullyQualifiedErrorId  
+   : NativeCommandError
+ 

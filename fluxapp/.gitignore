@@ -1,0 +1,85 @@
+# Miscellaneous
+*.class
+*.log
+*.pyc
+*.swp
+.DS_Store
+.atom/
+.build/
+.buildlog/
+.history
+.svn/
+.swiftpm/
+migrate_working_dir/
+
+# IntelliJ related
+*.iml
+*.ipr
+*.iws
+.idea/
+
+# VS Code
+#.vscode/
+
+# Flutter/Dart/Pub related
+**/doc/api/
+**/ios/Flutter/.last_build_id
+**/ios/Flutter/Generated.xcconfig
+**/ios/Flutter/flutter_export_environment.sh
+**/ios/Flutter/ephemeral/
+.dart_tool/
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+/build/
+/coverage/
+
+# Symbolication related
+app.*.symbols
+
+# Obfuscation related
+app.*.map.json
+
+# Android Studio will place build artifacts here
+/android/app/debug
+/android/app/profile
+/android/app/release
+
+# ============================================
+# GÜVENLİK — ASLA COMMIT'LENMEMELI
+# ============================================
+
+# Android keystore & signing — şifreler burada
+**/*.jks
+**/*.keystore
+android/key.properties
+
+# Environment variables (artık kullanılmıyor ama yine de)
+.env
+.env.*
+*.env
+
+# Firebase config dosyaları — kişisel proje bilgisi içerir
+# NOT: Bu dosyalar olmadan build alınamaz, Mac'e manuel kopyala
+google-services.json
+GoogleService-Info.plist
+
+# iOS dağıtım sertifikaları
+*.p12
+*.p8
+*.mobileprovision
+*.cer
+ExportOptions.plist
+
+# macOS
+*.DS_Store
+
+# Supabase local config (eğer local dev kullanılıyorsa)
+supabase/.temp/
+supabase/config.toml
+
+# Local machine specific
+android/local.properties
+ios/Flutter/ephemeral/
+node_modules/
+.DS_Store

@@ -1,0 +1,76 @@
+name: flux
+description: "FLUX - Niche social platform for EV owners."
+publish_to: "none"
+
+version: 1.0.0+23
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  cupertino_icons: ^1.0.6
+
+  # Supabase & networking
+  supabase_flutter: ^2.12.0
+  app_links: ^6.4.1 # Explicitly added to fix iOS 'AppLinks' module resolution in Generated files
+  # flutter_dotenv kaldırıldı — credentials artık supabase_client.dart içinde hardcode
+
+  # Firebase
+  firebase_core: ^3.8.1
+  firebase_messaging: ^15.1.5
+
+  # State management & utilities
+  flutter_riverpod: ^3.2.0
+
+  # Routing & UI helpers
+  go_router: ^14.2.0
+
+  # JSON / misc
+  intl: ^0.20.2
+  image_picker: ^1.2.1
+  google_fonts: ^8.0.0
+  transparent_image: ^2.0.1
+  cached_network_image: ^3.4.1
+  timeago: ^3.7.1
+  flutter_native_splash: ^2.4.3
+  image_cropper: ^11.0.0
+  shimmer: ^3.0.0
+  share_plus: ^12.0.1
+  audioplayers: ^6.0.0
+  flutter_local_notifications: ^17.2.3
+  shared_preferences: ^2.3.2
+  url_launcher: ^6.3.2
+  image: ^4.8.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+  flutter_launcher_icons: ^0.14.2
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  remove_alpha_ios: true
+  image_path_ios: "assets/images/FLUX_AppStore_1024x1024.png"
+  image_path_android: "assets/images/androidlogoagressive.png"
+  min_sdk_android: 21
+
+flutter_native_splash:
+  color: "#0F141C"
+  image: "assets/images/newlogoflux.png"
+  android_12:
+    color: "#0F141C"
+    image: "assets/images/newlogoflux.png"
+  web: true
+
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/
+    - assets/sounds/
+
