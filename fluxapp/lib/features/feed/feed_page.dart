@@ -135,7 +135,7 @@ class _FeedPageState extends State<FeedPage> {
   bool _isFetchingMore = false;
   bool _hasMore = true;
   String? _error;
-  static const int _pageSize = 15;
+  static const int _pageSize = 5;
 
   final Map<String, ({int count, bool isLiked})> _likeOverlay = {};
   final ScrollController _scrollController = ScrollController();
