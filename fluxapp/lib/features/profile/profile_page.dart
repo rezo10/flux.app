@@ -368,20 +368,19 @@ class _ProfilePageState extends State<ProfilePage> {
     }
   }
 
-  Future<void> _handleLogout(BuildContext context) async {
-    try {
-      // Supabase oturumunu kapat
-      await supabase.auth.signOut();
-      
-      // Uygulamayı kökten yeniden başlatarak tüm geçmişi temizle
-      if (mounted) {
-        runApp(buildApp());
-      }
-    } catch (e) {
-      debugPrint('Logout error: $e');
-      // Hata olsa bile restart ederek Login ekranına düşmeye zorla
-      runApp(buildApp());
+  void _handleLogout(BuildContext context) {
+    // Kullanıcı butona bastığı an "ilk iş" LoginScreen'e yönlendiriyoruz
+    final nav = appNavigatorKey.currentState;
+    if (nav != null && nav.mounted) {
+      nav.pushAndRemoveUntil(
+        MaterialPageRoute<void>(builder: (_) => const LoginScreen()),
+        (route) => false,
+      );
     }
+    // Arka planda güvenli şekilde Supabase oturumunu kapatıyoruz
+    supabase.auth.signOut().catchError((e) {
+      debugPrint('Logout error: $e');
+    });
   }
 
   void _showSettingsSheet(BuildContext context) {
