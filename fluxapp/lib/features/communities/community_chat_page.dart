@@ -310,6 +310,48 @@ class _CommunityChatPageState extends State<CommunityChatPage>
                   ],
                 ),
           actions: [
+            Padding(
+              padding: const EdgeInsets.only(right: 8, top: 6, bottom: 6),
+              child: Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(20),
+                  onTap: () async {
+                    if (_tabController.index == 2) {
+                      await SupportUnreadService.instance.resetAllReadState();
+                    } else if (_communityId != null) {
+                      await CommunityUnreadService.instance.markCommunityRead(
+                        communityId: _communityId!,
+                        seenMessageAt: DateTime.now().toUtc(),
+                      );
+                    }
+                    if (mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Tümü okundu olarak işaretlendi.'),
+                          duration: Duration(seconds: 2),
+                        ),
+                      );
+                    }
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(
+                        color: Colors.white.withOpacity(0.35),
+                        width: 1.5,
+                      ),
+                    ),
+                    child: const Icon(
+                      Icons.done_all_rounded,
+                      size: 19,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              ),
+            ),
             if (!_isGlobalChat && _tabController.index == 2)
               Padding(
                 padding: const EdgeInsets.only(right: 12, top: 6, bottom: 6),

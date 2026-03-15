@@ -10,6 +10,7 @@ import '../../services/community_unread_service.dart';
 import '../../services/support_unread_service.dart';
 import '../../services/haptic_service.dart';
 import 'brand_models_page.dart';
+import 'community_chat_page.dart';
 import 'floating_brands_view.dart';
 
 /// Topluluk marka sıralaması (yukarıdan aşağıya).
@@ -60,6 +61,7 @@ class _CommunitiesPageState extends State<CommunitiesPage> {
   Map<String, bool> _brandReplyMap = {};
   Map<String, bool> _brandSupportMap = {}; // destek talebi okunmamış
   Map<String, bool> _favoriteUnreadMap = {};
+  Map<String, dynamic>? _firstUnreadSupportCommunity;
   String? _pinnedBrand;
   static const _pinnedBrandKey = 'flux_pinned_brand';
 
@@ -169,6 +171,8 @@ class _CommunitiesPageState extends State<CommunitiesPage> {
             _brandUnreadMap = {};
             _brandReplyMap = {};
             _favoriteUnreadMap = {};
+            _brandSupportMap = {};
+            _firstUnreadSupportCommunity = null;
           });
         }
         return;
@@ -185,6 +189,8 @@ class _CommunitiesPageState extends State<CommunitiesPage> {
             _brandUnreadMap = {};
             _brandReplyMap = {};
             _favoriteUnreadMap = {};
+            _brandSupportMap = {};
+            _firstUnreadSupportCommunity = null;
           });
         }
         return;
@@ -192,7 +198,7 @@ class _CommunitiesPageState extends State<CommunitiesPage> {
 
       final communitiesRes = await supabase
           .from('communities')
-          .select('id, brand, model')
+          .select('id, brand, model, name, image_url, brand_logo_url, banner_url, topic')
           .inFilter('brand', brandNames);
       final communities =
           List<Map<String, dynamic>>.from(communitiesRes as List);
@@ -219,6 +225,8 @@ class _CommunitiesPageState extends State<CommunitiesPage> {
       final byBrandSupport = <String, bool>{
         for (final n in brandNames) n: false
       };
+      Map<String, dynamic>? firstSupportComm;
+      
       for (final c in communities) {
         final id = c['id']?.toString().trim();
         final brand = c['brand']?.toString().trim();
@@ -232,7 +240,10 @@ class _CommunitiesPageState extends State<CommunitiesPage> {
           }
         }
         if (replyMap[id] == true) byBrandReply[brand] = true;
-        if (supportMap[id] == true) byBrandSupport[brand] = true;
+        if (supportMap[id] == true) {
+          byBrandSupport[brand] = true;
+          firstSupportComm ??= c; // ilk karşılaşılan community'yi tutarız
+        }
       }
       if (mounted) {
         setState(() {
@@ -240,6 +251,7 @@ class _CommunitiesPageState extends State<CommunitiesPage> {
           _brandReplyMap = byBrandReply;
           _brandSupportMap = byBrandSupport;
           _favoriteUnreadMap = byFavStr;
+          _firstUnreadSupportCommunity = firstSupportComm;
         });
       }
       await CommunityUnreadService.instance.refreshHasAnyUnread(force: true);
@@ -249,6 +261,8 @@ class _CommunitiesPageState extends State<CommunitiesPage> {
           _brandUnreadMap = {};
           _brandReplyMap = {};
           _favoriteUnreadMap = {};
+          _brandSupportMap = {};
+          _firstUnreadSupportCommunity = null;
         });
       }
     }
@@ -393,13 +407,103 @@ class _CommunitiesPageState extends State<CommunitiesPage> {
                   );
                 }
                 // ── Floating bubbles ──────────────────────────────────────
-                return FloatingBrandsView(
-                  brands: brands,
-                  brandUnreadMap: _brandUnreadMap,
-                  brandReplyMap: _brandReplyMap,
-                  brandSupportMap: _brandSupportMap,
-                  favoriteUnreadMap: _favoriteUnreadMap,
-                  topPadding: topPadding,
+                return Stack(
+                  children: [
+                    FloatingBrandsView(
+                      brands: brands,
+                      brandUnreadMap: _brandUnreadMap,
+                      brandReplyMap: _brandReplyMap,
+                      brandSupportMap: _brandSupportMap,
+                      favoriteUnreadMap: _favoriteUnreadMap,
+                      topPadding: topPadding + (_firstUnreadSupportCommunity != null ? 72 : 0),
+                    ),
+                    if (_firstUnreadSupportCommunity != null)
+                      Positioned(
+                        top: topPadding + 6,
+                        left: 16,
+                        right: 16,
+                        child: Material(
+                          color: Colors.transparent,
+                          child: InkWell(
+                            onTap: () {
+                              HapticService.instance.selectionClick();
+                              Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (_) => CommunityChatPage(
+                                    community: _firstUnreadSupportCommunity!,
+                                    initialTab: 2, // Destek tabı açılır
+                                  ),
+                                ),
+                              ).then((_) => _loadUnreadIndicators());
+                            },
+                            borderRadius: BorderRadius.circular(16),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFFF8C00).withOpacity(0.12),
+                                borderRadius: BorderRadius.circular(16),
+                                border: Border.all(
+                                  color: const Color(0xFFFF8C00).withOpacity(0.4),
+                                  width: 1.5,
+                                ),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: const Color(0xFFFF8C00).withOpacity(0.15),
+                                    blurRadius: 8,
+                                    offset: const Offset(0, 4),
+                                  ),
+                                ],
+                              ),
+                              child: Row(
+                                children: [
+                                  Container(
+                                    padding: const EdgeInsets.all(8),
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFFFF6B00).withOpacity(0.2),
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: const Icon(
+                                      Icons.mark_email_unread_rounded,
+                                      color: Color(0xFFFF8C00),
+                                      size: 20,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  const Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          'Taleplerim',
+                                          style: TextStyle(
+                                            color: Colors.white,
+                                            fontWeight: FontWeight.w600,
+                                            fontSize: 14,
+                                          ),
+                                        ),
+                                        SizedBox(height: 2),
+                                        Text(
+                                          'Okunmamış destek mesajınız var.',
+                                          style: TextStyle(
+                                            color: Colors.white70,
+                                            fontSize: 12,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  const Icon(
+                                    Icons.arrow_forward_ios_rounded,
+                                    color: Color(0xFFFF8C00),
+                                    size: 16,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
                 );
               },
             ),
