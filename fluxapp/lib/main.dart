@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:app_links/app_links.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
@@ -64,6 +65,7 @@ class FluxApp extends StatefulWidget {
 
 class _FluxAppState extends State<FluxApp> {
   StreamSubscription<AuthState>? _authSubscription;
+  StreamSubscription<Uri>? _deepLinkSubscription;
   bool _isRecoveryFlow = false;
 
   @override
@@ -85,11 +87,94 @@ class _FluxAppState extends State<FluxApp> {
         setState(() => _isRecoveryFlow = true);
       }
     });
+
+    // Native deep link dinleyicisi (fluxapp:// scheme)
+    if (!kIsWeb) {
+      _initDeepLinks();
+    }
+  }
+
+  Future<void> _initDeepLinks() async {
+    final appLinks = AppLinks();
+
+    // Uygulama kapalıyken gelip açan link
+    try {
+      final initialLink = await appLinks.getInitialLink();
+      if (initialLink != null) {
+        _handleDeepLink(initialLink);
+      }
+    } catch (_) {}
+
+    // Uygulama açıkken gelen link
+    _deepLinkSubscription = appLinks.uriLinkStream.listen(
+      _handleDeepLink,
+      onError: (_) {},
+    );
+  }
+
+  void _handleDeepLink(Uri uri) {
+    final scheme = uri.scheme.toLowerCase();
+    final host = uri.host.toLowerCase();
+    final path = uri.path.toLowerCase();
+
+    // fluxapp://reset-password → şifre sıfırlama ekranı
+    if (scheme == 'fluxapp' && host == 'reset-password') {
+      // Supabase token'ları URL'de gelebilir; önce session'a dönüştür
+      _processAuthUri(uri, openResetScreen: true);
+      return;
+    }
+
+    // fluxapp://auth-callback → e-posta doğrulama tamamlandı, ana sayfaya geç
+    if (scheme == 'fluxapp' && host == 'auth-callback') {
+      _processAuthUri(uri, openResetScreen: false);
+      return;
+    }
+
+    // https://flux-app.app/post/<id> → ilgili post'a git (gelecekte)
+    if ((scheme == 'https' || scheme == 'http') &&
+        host == 'flux-app.app' &&
+        path.startsWith('/post/')) {
+      // şu an için sadece uygulamayı aç (post detay sayfası implemente edilirse buraya eklenecek)
+      _navigateToHome();
+    }
+  }
+
+  Future<void> _processAuthUri(Uri uri, {required bool openResetScreen}) async {
+    try {
+      // PKCE: "code" query param varsa session'a çevir
+      final code = uri.queryParameters['code'];
+      if (code != null && code.isNotEmpty) {
+        await supabase.auth.exchangeCodeForSession(code);
+      }
+    } catch (_) {}
+
+    if (!mounted) return;
+    final nav = appNavigatorKey.currentState;
+    if (nav == null) return;
+
+    if (openResetScreen) {
+      nav.push(
+        MaterialPageRoute<void>(builder: (_) => const ResetPasswordScreen()),
+      );
+    } else {
+      _navigateToHome();
+    }
+  }
+
+  void _navigateToHome() {
+    if (supabase.auth.currentSession == null) return;
+    final nav = appNavigatorKey.currentState;
+    if (nav == null) return;
+    nav.pushAndRemoveUntil(
+      MaterialPageRoute<void>(builder: (_) => const MainScaffold()),
+      (_) => false,
+    );
   }
 
   @override
   void dispose() {
     _authSubscription?.cancel();
+    _deepLinkSubscription?.cancel();
     super.dispose();
   }
 

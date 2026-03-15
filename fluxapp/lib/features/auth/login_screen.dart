@@ -98,9 +98,11 @@ class _LoginScreenState extends State<LoginScreen> {
     });
 
     try {
+      // Native: fluxapp://reset-password → uygulamayı açar, ResetPasswordScreen gösterilir.
+      // Web: mevcut origin kullanılır.
       final redirectTo = kIsWeb
           ? Uri.base.origin
-          : 'io.supabase.fluxapp://reset-password';
+          : 'fluxapp://reset-password';
       await supabase.auth.resetPasswordForEmail(
         email,
         redirectTo: redirectTo,

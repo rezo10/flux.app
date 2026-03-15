@@ -31,6 +31,20 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
+            <!-- Deep link: fluxapp:// custom scheme (auth-callback, reset-password) -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="fluxapp"/>
+            </intent-filter>
+            <!-- Universal link: https://flux-app.app (post paylasımı, vb.) -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="https" android:host="flux-app.app"/>
+            </intent-filter>
         </activity>
         <!-- image_cropper (uCrop) -->
         <activity

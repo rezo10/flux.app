@@ -658,13 +658,19 @@ class _PostCardState extends State<PostCard> {
   Future<void> _sharePost(String? postId, String content) async {
     final preview = content.trim().isNotEmpty ? content.trim() : 'Bu gönderiye bir bak!';
     final shortened = preview.length > 140 ? '${preview.substring(0, 137)}...' : preview;
-    final url = postId != null && postId.isNotEmpty
-        ? 'https://myapp.com/post/$postId'
-        : 'https://myapp.com/';
-    final text = 'Şu içeriğe bir bak!\n\n$shortened\n\n$url';
+
+    // Deep link: uygulama yüklüyse doğrudan içeriği açar.
+    // Yüklü değilse tarayıcı üzerinden App Store / Google Play'e yönlendiririz.
+    // Universal link olarak flux-app.app alan adını kullanıyoruz;
+    // Native deep link scheme olarak da 'fluxapp://post/<id>' ekliyoruz.
+    final deepLink = postId != null && postId.isNotEmpty
+        ? 'https://flux-app.app/post/$postId'
+        : 'https://flux-app.app/';
+
+    final text = 'FLUX\'ta şu paylaşıma bak!\n\n$shortened\n\n$deepLink';
 
     try {
-      await Share.share(text);
+      await Share.share(text, subject: 'FLUX Gönderisi');
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(

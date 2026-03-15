@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -70,9 +71,18 @@ class _RegisterScreenState extends State<RegisterScreen> {
       final password = _passwordController.text.trim();
 
       final username = _usernameController.text.trim();
+
+      // E-posta doğrulama linkinin yönlendiği adres.
+      // Native (iOS/Android): fluxapp://auth-callback → uygulama açılır.
+      // Web: mevcut origin kullanılır.
+      final emailRedirectTo = kIsWeb
+          ? Uri.base.origin
+          : 'fluxapp://auth-callback';
+
       final response = await supabase.auth.signUp(
         email: email,
         password: password,
+        emailRedirectTo: emailRedirectTo,
         data: {
           'username': username,
           'full_name': username,
