@@ -427,6 +427,9 @@ class _FloatingBrandsViewState extends State<FloatingBrandsView>
                   onToggleFavorite: (m) => _toggleFavorite(m, _selectedBrand!),
                   onClose: _clearSelection,
                   onModelTap: _openModel,
+                  favoriteUnreadMap: widget.favoriteUnreadMap,
+                  favoriteReplyMap: widget.favoriteReplyMap,
+                  favoriteSupportUnreadMap: widget.favoriteSupportUnreadMap,
                 ),
               ),
             ),
@@ -543,6 +546,7 @@ class _BubblePill extends StatelessWidget {
                 color: Colors.white.withOpacity(isSelected ? 1.0 : 0.9),
                 fontSize: 13,
                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+              ),
             ),
             
             // Notification Dots
@@ -845,7 +849,10 @@ class _ModelSelectionPanel extends StatelessWidget {
   final bool Function(Map<String, dynamic>) isFavorite;
   final void Function(Map<String, dynamic>) onToggleFavorite;
   final VoidCallback onClose;
-  final Future<void> Function(Map<String, dynamic>) onModelTap;
+   final Future<void> Function(Map<String, dynamic>) onModelTap;
+  final Map<String, bool> favoriteUnreadMap;
+  final Map<String, bool> favoriteReplyMap;
+  final Map<String, int> favoriteSupportUnreadMap;
 
   const _ModelSelectionPanel({
     required this.brand,
@@ -855,6 +862,9 @@ class _ModelSelectionPanel extends StatelessWidget {
     required this.onToggleFavorite,
     required this.onClose,
     required this.onModelTap,
+    required this.favoriteUnreadMap,
+    required this.favoriteReplyMap,
+    required this.favoriteSupportUnreadMap,
   });
 
   @override
@@ -1005,9 +1015,9 @@ class _ModelSelectionPanel extends StatelessWidget {
                     modelName: mName,
                     accentColor: color,
                     isFavorite: isFavorite(m),
-                    hasUnread: isFavorite(m) ? false : (widget.favoriteUnreadMap[favKey] == true), // If favorite, it's already in the main list
-                    hasReply: widget.favoriteReplyMap[favKey] == true,
-                    hasSupportUnread: widget.favoriteSupportUnreadMap[favKey] ?? 0,
+                    hasUnread: isFavorite(m) ? false : (favoriteUnreadMap[favKey] == true), // If favorite, it's already in the main list
+                    hasReply: favoriteReplyMap[favKey] == true,
+                    hasSupportUnread: favoriteSupportUnreadMap[favKey] ?? 0,
                     onTap: () => onModelTap(m),
                     onFavoriteToggle: () => onToggleFavorite(m),
                   );
