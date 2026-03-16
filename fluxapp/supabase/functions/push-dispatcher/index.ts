@@ -122,6 +122,23 @@ async function sendFcmToTokens(
         token,
         notification: { title, body },
         data,
+        android: {
+          priority: "high",
+          notification: {
+            channelId: "flux_channel",
+            sound: "default",
+          },
+        },
+        apns: {
+          payload: {
+            aps: {
+              alert: { title, body },
+              sound: "default",
+              badge: 1,
+              "content-available": 1,
+            },
+          },
+        },
       },
     };
 
@@ -296,7 +313,7 @@ serve(async () => {
 
         const tokens = (tokensData ?? [])
           .map((row: any) => row.fcm_token as string)
-          .filter((t) => t && t.length > 0);
+          .filter((t: string) => t && t.length > 0);
 
         if (!tokens.length) {
           await supabase

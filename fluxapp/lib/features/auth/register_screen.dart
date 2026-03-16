@@ -133,6 +133,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
           (route) => false,
         );
       } else {
+        // Bildirim token'ını kullanıcı ile eşleştir
+        await NotificationService.instance.updateToken();
+        
         Navigator.of(context).pushAndRemoveUntil(
           MaterialPageRoute(builder: (_) => const MainScaffold()),
           (route) => false,

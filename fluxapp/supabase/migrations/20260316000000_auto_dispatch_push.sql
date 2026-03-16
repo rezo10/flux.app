@@ -24,7 +24,7 @@ BEGIN
     url := 'https://ybzgbirvpaeagktcxica.supabase.co/functions/v1/push-dispatcher',
     headers := jsonb_build_object(
       'Content-Type', 'application/json',
-      'Authorization', 'Bearer ' || current_setting('request.jwt.claims', true)::jsonb->>'role' -- Genelde anon/authenticated yeterli
+      'Authorization', 'Bearer ' || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InliemdiaXJ2cGFlYWdrdGN4aWNhIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc2OTU1MDQzOCwiZXhwIjoyMDg1MTI2NDM4fQ.5rloFL7QN0g3k0jl-4Ixy5Bn0tzu59gdUppJden5sRA'
     ),
     body := '{}' -- Function zaten 'sent_at IS NULL' olanları toplu işlediği için payload'a gerek yok
   );

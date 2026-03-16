@@ -57,6 +57,9 @@ class _LoginScreenState extends State<LoginScreen> {
         throw const AuthException('Giriş başarısız.');
       }
       if (mounted) {
+        // Bildirim token'ını kullanıcı ile eşleştir
+        await NotificationService.instance.updateToken();
+        
         Navigator.of(context).pushReplacement(
           MaterialPageRoute<void>(builder: (_) => const MainScaffold()),
         );
