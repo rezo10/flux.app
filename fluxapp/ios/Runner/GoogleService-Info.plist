@@ -3,17 +3,17 @@
 <plist version="1.0">
 <dict>
 	<key>API_KEY</key>
-	<string>AIzaSyBSKlG4IgVNvScQbNeUYoQLHQTi1PSFabw</string>
+	<string>AIzaSyBLuoRcTPhsR5ZKUi7tHWja8emCsbJ1rMA</string>
 	<key>GCM_SENDER_ID</key>
-	<string>953069051109</string>
+	<string>95695025625</string>
 	<key>PLIST_VERSION</key>
 	<string>1</string>
 	<key>BUNDLE_ID</key>
 	<string>com.rezo10.flux</string>
 	<key>PROJECT_ID</key>
-	<string>flux-app-776e4</string>
+	<string>flux-app-prod</string>
 	<key>STORAGE_BUCKET</key>
-	<string>flux-app-776e4.firebasestorage.app</string>
+	<string>flux-app-prod.firebasestorage.app</string>
 	<key>IS_ADS_ENABLED</key>
 	<false></false>
 	<key>IS_ANALYTICS_ENABLED</key>
@@ -25,6 +25,6 @@
 	<key>IS_SIGNIN_ENABLED</key>
 	<true></true>
 	<key>GOOGLE_APP_ID</key>
-	<string>1:953069051109:ios:e852961ddd818c4a86480c</string>
+	<string>1:95695025625:ios:78bf2a257a374f2caf95c8</string>
 </dict>
 </plist>

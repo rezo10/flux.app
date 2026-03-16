@@ -1,17 +1,14 @@
-import Flutter
 import UIKit
+import Flutter
+import FirebaseCore // Ekle
 
-@main
+@UIApplicationMain
 @objc class AppDelegate: FlutterAppDelegate {
   override func application(
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
-    
-    // Uygulama ilk açıldığında APNs token'ını almak için zorlayıcı native tetikleme.
-    // Bu, Firebase'in getToken() yaparken uygulamanın açılışta donmasını (deadlock) tamamen engeller.
-    application.registerForRemoteNotifications()
-    
+    FirebaseApp.configure() // Ekle
     GeneratedPluginRegistrant.register(with: self)
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
