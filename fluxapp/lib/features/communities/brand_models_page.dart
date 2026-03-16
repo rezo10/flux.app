@@ -219,7 +219,7 @@ class _BrandModelsPageState extends State<BrandModelsPage> {
       final replyMap = await CommunityUnreadService.instance
           .getUnreadReplyMapForCommunityIds(ids);
       final supportMap = await SupportUnreadService.instance
-          .getUnreadSupportMapForCommunityIds(ids);
+          .getUnreadSupportCountMapForCommunityIds(ids);
 
       final currentModelMap = <String, int>{};
       final currentReplyMap = <String, bool>{};
@@ -232,11 +232,11 @@ class _BrandModelsPageState extends State<BrandModelsPage> {
           continue;
         final count = countMap[id] ?? 0;
         final hasReply = replyMap[id] ?? false;
-        final hasSupport = supportMap[id] ?? false;
+        final hasSupport = (supportMap[id] ?? 0) > 0;
         if (count > 0) {
           currentModelMap[model] = count;
-          if (hasReply) currentReplyMap[model] = true;
         }
+        if (hasReply) currentReplyMap[model] = true;
         if (hasSupport) currentSupportMap[model] = true;
       }
       if (mounted) {
@@ -533,7 +533,7 @@ class _ModelCard extends StatelessWidget {
                       runSpacing: 4,
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        if (_hasUnread)
+                        if (_hasUnread || hasReply)
                           Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
@@ -546,7 +546,7 @@ class _ModelCard extends StatelessWidget {
                                     size: 16,
                                   ),
                                 ),
-                              _UnreadCountBadge(count: unreadCount),
+                              if (_hasUnread) _UnreadCountBadge(count: unreadCount),
                             ],
                           ),
                         if (hasUnreadSupport)

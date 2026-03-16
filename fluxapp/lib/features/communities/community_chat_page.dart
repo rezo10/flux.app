@@ -5117,6 +5117,7 @@ class ChatMessageRef {
 }
 
 /// İnceliği ve minimalist yapısıyla hiç yer kaplamayan yüzen sağ menü.
+class _CompactVerticalTabBar extends StatelessWidget {
   final TabController controller;
   final int supportUnreadCount;
 

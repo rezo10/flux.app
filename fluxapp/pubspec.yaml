@@ -2,7 +2,7 @@ name: flux
 description: "FLUX - Niche social platform for EV owners."
 publish_to: "none"
 
-version: 1.0.1+25
+version: 1.0.3+27
 
 environment:
   sdk: ">=3.4.0 <4.0.0"

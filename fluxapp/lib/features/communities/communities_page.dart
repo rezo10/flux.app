@@ -61,8 +61,10 @@ class _CommunitiesPageState extends State<CommunitiesPage> {
   Map<String, bool> _brandReplyMap = {};
   Map<String, int> _brandSupportMap = {}; // destek talebi okunmamış sayısı
   Map<String, bool> _favoriteUnreadMap = {}; // chat unread
+  Map<String, bool> _favoriteReplyMap = {}; // chat mention
   Map<String, int> _favoriteSupportUnreadMap = {}; // support unread sayısı
   Map<String, int> _globalUnreadMap = {};
+  Map<String, bool> _globalReplyMap = {};
   Map<String, dynamic>? _firstUnreadSupportCommunity;
   String? _pinnedBrand;
   static const _pinnedBrandKey = 'flux_pinned_brand';
@@ -227,9 +229,12 @@ class _CommunitiesPageState extends State<CommunitiesPage> {
           await SupportUnreadService.instance.getUnreadSupportCountMapForCommunityIds(communityIds);
 
       final byBrand = <String, bool>{for (final n in brandNames) n: false};
+      final byBrandReply = <String, bool>{for (final n in brandNames) n: false};
       final byFavStr = <String, bool>{};
+      final byFavReplyStr = <String, bool>{};
       final byFavSupportStr = <String, int>{};
       final byGlobal = <String, int>{};
+      final byGlobalReply = <String, bool>{};
       final byBrandSupport = <String, int>{
         for (final n in brandNames) n: 0
       };
@@ -250,7 +255,15 @@ class _CommunitiesPageState extends State<CommunitiesPage> {
             byGlobal[model] = unreadCountMap[id] ?? 0;
           }
         }
-        if (replyMap[id] == true) byBrandReply[brand] = true;
+        if (replyMap[id] == true) {
+          byBrandReply[brand] = true;
+          if (model != null && model.isNotEmpty) {
+            byFavReplyStr['${brand}_$model'] = true;
+          }
+          if (brand == 'Genel' && model != null) {
+            byGlobalReply[model] = true;
+          }
+        }
         if (supportMap[id] != null && supportMap[id]! > 0) {
           final count = supportMap[id]!;
           byBrandSupport[brand] = (byBrandSupport[brand] ?? 0) + count;
@@ -266,8 +279,10 @@ class _CommunitiesPageState extends State<CommunitiesPage> {
           _brandReplyMap = byBrandReply;
           _brandSupportMap = byBrandSupport;
           _favoriteUnreadMap = byFavStr;
+          _favoriteReplyMap = byFavReplyStr;
           _favoriteSupportUnreadMap = byFavSupportStr;
           _globalUnreadMap = byGlobal;
+          _globalReplyMap = byGlobalReply;
           _firstUnreadSupportCommunity = firstSupportComm;
         });
       }
@@ -498,8 +513,10 @@ class _CommunitiesPageState extends State<CommunitiesPage> {
                       brandReplyMap: _brandReplyMap,
                       brandSupportMap: _brandSupportMap,
                       favoriteUnreadMap: _favoriteUnreadMap,
+                      favoriteReplyMap: _favoriteReplyMap,
                       favoriteSupportUnreadMap: _favoriteSupportUnreadMap,
                       globalUnreadMap: _globalUnreadMap,
+                      globalReplyMap: _globalReplyMap,
                       topPadding: topPadding,
                     ),
                   ],
@@ -705,11 +722,11 @@ class _BrandTile extends StatelessWidget {
                     ],
                   ),
                 ],
-              </Column>
-            </Padding>
-          </InkWell>
-        </Ink>
-      </Material>
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 

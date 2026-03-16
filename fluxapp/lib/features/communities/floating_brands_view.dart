@@ -30,8 +30,10 @@ class FloatingBrandsView extends StatefulWidget {
   final Map<String, bool> brandReplyMap;
   final Map<String, int> brandSupportMap;
   final Map<String, bool> favoriteUnreadMap;
+  final Map<String, bool> favoriteReplyMap;
   final Map<String, int> favoriteSupportUnreadMap;
   final Map<String, int> globalUnreadMap;
+  final Map<String, bool> globalReplyMap;
   final double topPadding;
 
   const FloatingBrandsView({
@@ -41,8 +43,10 @@ class FloatingBrandsView extends StatefulWidget {
     required this.brandReplyMap,
     required this.brandSupportMap,
     required this.favoriteUnreadMap,
+    required this.favoriteReplyMap,
     required this.favoriteSupportUnreadMap,
     required this.globalUnreadMap,
+    required this.globalReplyMap,
     required this.topPadding,
   });
 
@@ -279,6 +283,7 @@ class _FloatingBrandsViewState extends State<FloatingBrandsView>
                                 _selectedBrand!['id'] == brand['id'],
                             anySelected: _selectedBrand != null,
                             hasUnread: widget.brandUnreadMap[name] == true,
+                            hasReply: widget.brandReplyMap[name] == true,
                             hasSupportUnread: widget.brandSupportMap[name] ?? 0,
                             onTap: () => _onBrandTapped(brand),
                           );
@@ -306,6 +311,7 @@ class _FloatingBrandsViewState extends State<FloatingBrandsView>
                       infoText: 'Marka ve Model farketmeksizin her EV kullanıcısının yazıp okuyabileceği Genel Sohbet.',
                       onTap: () => _openGlobalChat('Genel Sohbet'),
                       unreadCount: widget.globalUnreadMap['Genel Sohbet'] ?? 0,
+                      hasReply: widget.globalReplyMap['Genel Sohbet'] == true,
                     ),
                     const SizedBox(height: 12),
                     _GlobalActionRow(
@@ -314,6 +320,7 @@ class _FloatingBrandsViewState extends State<FloatingBrandsView>
                       infoText: 'Gündeme göre şekillenen genel bir kullanıcı sohbeti.',
                       onTap: () => _openGlobalChat('Popüler Tartışma'),
                       unreadCount: widget.globalUnreadMap['Popüler Tartışma'] ?? 0,
+                      hasReply: widget.globalReplyMap['Popüler Tartışma'] == true,
                     ),
                   ],
                 ),
@@ -366,7 +373,7 @@ class _FloatingBrandsViewState extends State<FloatingBrandsView>
                       final title = (fav['brand']?['name']?.toString() ?? '') + ' ' + (fav['model']?['name']?.toString() ?? '');
                       final favKey = '${fav['brand']?['name']}_${fav['model']?['name']}';
                       final hasFavUnread = widget.favoriteUnreadMap[favKey] == true;
-                      final hasFavSupport = widget.favoriteSupportUnreadMap[favKey] == true;
+                      final hasFavSupport = (widget.favoriteSupportUnreadMap[favKey] ?? 0) > 0;
                       return Padding(
                         padding: const EdgeInsets.only(bottom: 10),
                         child: _GlobalActionRow(
@@ -375,6 +382,7 @@ class _FloatingBrandsViewState extends State<FloatingBrandsView>
                           onTap: () => _openFavoriteModel(fav),
                           isFavoriteStyle: true,
                           hasUnread: hasFavUnread,
+                          hasReply: widget.favoriteReplyMap[favKey] == true,
                           hasSupportUnread: widget.favoriteSupportUnreadMap[favKey] ?? 0,
                         ),
                       );
@@ -431,10 +439,12 @@ class _FloatingBrandsViewState extends State<FloatingBrandsView>
 
 // ─── Single floating bubble ───────────────────────────────────────────────────
 
+class _FloatingBubble extends StatelessWidget {
   final Map<String, dynamic> brand;
   final bool isSelected;
   final bool anySelected;
   final bool hasUnread;
+  final bool hasReply;
   final int hasSupportUnread;
   final VoidCallback onTap;
 
@@ -443,6 +453,7 @@ class _FloatingBrandsViewState extends State<FloatingBrandsView>
     required this.isSelected,
     required this.anySelected,
     this.hasUnread = false,
+    this.hasReply = false,
     this.hasSupportUnread = 0,
     required this.onTap,
   });
@@ -467,6 +478,7 @@ class _FloatingBrandsViewState extends State<FloatingBrandsView>
           color: color,
           isSelected: isSelected,
           hasUnread: hasUnread,
+          hasReply: hasReply,
           hasSupportUnread: hasSupportUnread,
           onTap: onTap,
         ),
@@ -477,10 +489,12 @@ class _FloatingBrandsViewState extends State<FloatingBrandsView>
 
 // ─── Pill / badge shape ────────────────────────────────────────────────────────
 
+class _BubblePill extends StatelessWidget {
   final String label;
   final Color color;
   final bool isSelected;
   final bool hasUnread;
+  final bool hasReply;
   final int hasSupportUnread;
   final VoidCallback onTap;
 
@@ -489,6 +503,7 @@ class _FloatingBrandsViewState extends State<FloatingBrandsView>
     required this.color,
     required this.isSelected,
     this.hasUnread = false,
+    this.hasReply = false,
     this.hasSupportUnread = 0,
     required this.onTap,
   });
@@ -528,12 +543,18 @@ class _FloatingBrandsViewState extends State<FloatingBrandsView>
                 color: Colors.white.withOpacity(isSelected ? 1.0 : 0.9),
                 fontSize: 13,
                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                letterSpacing: 0.5,
-              ),
             ),
             
             // Notification Dots
-            if (hasUnread) ...[
+            if (hasReply) ...[
+              const SizedBox(width: 8),
+              const Icon(
+                Icons.alternate_email_rounded,
+                color: Color(0xFF4A90E2),
+                size: 14,
+              ),
+            ],
+            if (hasUnread && !hasReply) ...[
               const SizedBox(width: 8),
               Container(
                 width: 8,
@@ -697,6 +718,7 @@ class _GlobalActionRow extends StatelessWidget {
   final String? infoText;
   final int unreadCount;
   final bool hasUnread; // Mavi: yeni mesaj
+  final bool hasReply; // Mention (@)
   final int hasSupportUnread; // Turuncu: destek yanıtı sayısı
 
   const _GlobalActionRow({
@@ -707,6 +729,7 @@ class _GlobalActionRow extends StatelessWidget {
     this.infoText,
     this.unreadCount = 0,
     this.hasUnread = false,
+    this.hasReply = false,
     this.hasSupportUnread = 0,
   });
 
@@ -755,19 +778,23 @@ class _GlobalActionRow extends StatelessWidget {
                 _UnreadBadge(count: unreadCount, isFavorite: isFavoriteStyle),
               if (unreadCount > 0) const SizedBox(width: 8),
               
-              // Mavi Nokta (Yeni Mesaj)
-              if (unreadCount <= 0 && hasUnread)
-                Container(
-                  width: 10,
-                  height: 10,
-                  margin: const EdgeInsets.only(right: 6),
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: const Color(0xFF4A90E2),
-                    boxShadow: [
-                      BoxShadow(color: const Color(0xFF4A90E2).withOpacity(0.5), blurRadius: 6, spreadRadius: 1),
-                    ],
-                  ),
+              // Mavi Nokta veya @ İkonu
+              if (unreadCount <= 0 && (hasUnread || hasReply))
+                Padding(
+                  padding: const EdgeInsets.only(right: 6),
+                  child: hasReply 
+                      ? const Icon(Icons.alternate_email_rounded, color: Color(0xFF4A90E2), size: 18)
+                      : Container(
+                          width: 10,
+                          height: 10,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: const Color(0xFF4A90E2),
+                            boxShadow: [
+                              BoxShadow(color: const Color(0xFF4A90E2).withOpacity(0.5), blurRadius: 6, spreadRadius: 1),
+                            ],
+                          ),
+                        ),
                 ),
               
               // Turuncu Nokta (Destek Yanıtı)
@@ -971,10 +998,16 @@ class _ModelSelectionPanel extends StatelessWidget {
                 itemBuilder: (context, i) {
                   final m = models![i];
                   final mName = m['name']?.toString() ?? '';
+                  final key = '$brandName _ $mName'.split(' ').join(''); // Sync with key format if needed, but communities_page uses '${brand}_$model'
+                  // Wait, communities_page.dart uses '${brand}_$model'
+                  final favKey = '${brandName}_$mName';
                   return _ModelRow(
                     modelName: mName,
                     accentColor: color,
                     isFavorite: isFavorite(m),
+                    hasUnread: isFavorite(m) ? false : (widget.favoriteUnreadMap[favKey] == true), // If favorite, it's already in the main list
+                    hasReply: widget.favoriteReplyMap[favKey] == true,
+                    hasSupportUnread: widget.favoriteSupportUnreadMap[favKey] ?? 0,
                     onTap: () => onModelTap(m),
                     onFavoriteToggle: () => onToggleFavorite(m),
                   );
@@ -996,6 +1029,9 @@ class _ModelRow extends StatelessWidget {
   final String modelName;
   final Color accentColor;
   final bool isFavorite;
+  final bool hasUnread;
+  final bool hasReply;
+  final int hasSupportUnread;
   final VoidCallback onTap;
   final VoidCallback onFavoriteToggle;
 
@@ -1003,6 +1039,9 @@ class _ModelRow extends StatelessWidget {
     required this.modelName,
     required this.accentColor,
     required this.isFavorite,
+    this.hasUnread = false,
+    this.hasReply = false,
+    this.hasSupportUnread = 0,
     required this.onTap,
     required this.onFavoriteToggle,
   });
@@ -1053,6 +1092,38 @@ class _ModelRow extends StatelessWidget {
                   ),
                 ),
               ),
+              
+              // Indicators
+              if (hasReply)
+                const Padding(
+                  padding: EdgeInsets.only(right: 8),
+                  child: Icon(Icons.alternate_email_rounded, color: Color(0xFF4A90E2), size: 16),
+                )
+              else if (hasUnread)
+                Container(
+                  width: 8,
+                  height: 8,
+                  margin: const EdgeInsets.only(right: 8),
+                  decoration: const BoxDecoration(
+                    color: Color(0xFF4A90E2),
+                    shape: BoxShape.circle,
+                  ),
+                ),
+              
+              if (hasSupportUnread > 0)
+                Container(
+                  margin: const EdgeInsets.only(right: 8),
+                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFF8C00).withOpacity(0.15),
+                    borderRadius: BorderRadius.circular(999),
+                    border: Border.all(color: const Color(0xFFFF8C00).withOpacity(0.4)),
+                  ),
+                  child: Text(
+                    hasSupportUnread.toString(),
+                    style: const TextStyle(color: Color(0xFFFF8C00), fontSize: 10, fontWeight: FontWeight.bold),
+                  ),
+                ),
               GestureDetector(
                 onTap: onFavoriteToggle,
                 child: Padding(
