@@ -647,6 +647,7 @@ class _GlobalActionRow extends StatelessWidget {
   final bool isFavoriteStyle;
   final String? infoText;
   final int unreadCount;
+  final bool hasUnread;
 
   const _GlobalActionRow({
     required this.icon,
@@ -655,6 +656,7 @@ class _GlobalActionRow extends StatelessWidget {
     this.isFavoriteStyle = false,
     this.infoText,
     this.unreadCount = 0,
+    this.hasUnread = false,
   });
 
   @override
@@ -701,6 +703,16 @@ class _GlobalActionRow extends StatelessWidget {
               if (unreadCount > 0)
                 _UnreadBadge(count: unreadCount, isFavorite: isFavoriteStyle),
               if (unreadCount > 0) const SizedBox(width: 8),
+              if (unreadCount <= 0 && hasUnread)
+                Container(
+                  width: 8,
+                  height: 8,
+                  margin: const EdgeInsets.only(right: 8),
+                  decoration: const BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Color(0xFFFF3B30),
+                  ),
+                ),
               if (infoText != null)
                 GestureDetector(
                   onTap: () {

@@ -138,7 +138,7 @@ ThemeData buildFluxTheme() {
       error: FluxColors.error,
     ),
 
-    appBarTheme: const AppBarTheme(
+    appBarTheme: AppBarTheme(
       backgroundColor: FluxColors.background,
       elevation: 0,
       centerTitle: true,
