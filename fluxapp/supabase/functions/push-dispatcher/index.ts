@@ -1,4 +1,3 @@
-// supabase/functions/push-dispatcher/index.ts
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
@@ -9,7 +8,7 @@ const supabase = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
 const serviceAccount = {
   project_id: "flux-app-776e4",
   client_email: "firebase-adminsdk-fbsvc@flux-app-776e4.iam.gserviceaccount.com",
-  private_key: "-----BEGIN PRIVATE KEY-----\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQCwoFSUhdGGWYYp\nfoQx0l1BFCJFELu010mSDbG5doGVJvLNL/CEF13OlhZAGW3vXOa3cct2Oyko5JXt\nBOShoVarCm75NIa9xGmpa89L445C09PMRSaXluwfgTpf36Gw01bEivFdV2phtxEo\nPINR5U3Z2WC/crMErCiGsFws3xMYGi0SvSTUfYW7rUnesliiLME8FtgbWIOCmfJU\nTZ66Y6yGpgYOg2uGjX4ZgDnXKVC1zAtQ4ftuqatwjqXjhcdMjGJy8f4h8xbksHGs\nfRjUbG8yD38Ajm+1Cmd3Lv3Cg4tQXQOnlNHJrrJNLoDKdBkx/Re0P0mWVT/JaOll\njesOwlQjAgMBAAECgf9OK/0Up7jGf2R8ut8M/1t87j3AghvH5kqCryBO7XHB/jzs\nRdcOUbXGTHh1Swn/1wbhAybyaw4hzRkpG2YkvjPjYIR3Sx1uwL13bQGvZjXluvI4\ntENBUGudpQDjbeBn/Z148s9kaTTDb4CsVfzvvjfGDGfFayUlf6e15W+BdFDYUYTu\n7zYjFWzgs/t2BW9Xm3XQtBsns4YS+S0TNMlllIdLbeXmjI5wQh6rMRhRflHk6Tcl\n0v7OTvKK/Dt4boFTrcZgpTeFCVr1zGAdvc0AtRd+5SEQraVe6+YGyOvhLbw3/f1F\nqRI5QYJp5BgVv17p8YGLc3BlNh94JGZrCVHKocECgYEA32P4dcftpJmWEllOIgdt\nvLdEkPyMTM7GdmwahBoC6oMTFGvAhQjTbzIy9qsWiWjmzxiGT1NSSKWMdFTxNgyC\nNTdd0GW/ZRsA37ddO+GcHo0wZl0Vj7qTLWU/BIkdjixLca+ox54GJLGGDFQ5gdr0\nIYbXGJVKfWjDv1IMo5XnGkMCgYEAymjL41Vt4aGPoArlKtQYVbmmkWJ31ZNGxAft\nKzPZf3j0R7UPGWP9rNFN7uZpy+bnqGcrN2JFqZUAt0V2kLNEAdWAsRf99MGrmAny\nyy1eg4ksAuMr0SWed2XFtbhii663ELiPLN8gOKIl1fIIm3XAduOPL6PB5xzhKcTO\n5eJE8KECgYEApZOz1Zkay6YLVg5bm11mOTqd19lZJJUfBSebf87H2orM2ZYEXJbu\nIL1UiQDG85KNgXLsGl/n3XDXamKLZ0RePpOLNaw08PvS6f8/W+MdlIeSGE1mbeIc\ntMkWrIX1Iiwyv1E0CMFYTFpIwVqsRVPFIBSR2ebOD6ZXcLegJqA1a4ECgYEAtilM\nXWMUCf0hylIj3sCUygnT24H4ATGTfXb4vmnic3OCvUo4tYwk0DRqY/ff/Q7pK8j1\nvtllgnJD+6y7QQzkxpXERR0ng/AMoz9I0AwbxFteTZbvZ0Ho9OGV5q5zmex6esTu\nrd59HBrp3Dr//hEiTp0Lzz8ckgeOqM2juoZBryECgYEAjhJlJLFc8ccIUhy5+rEi\nFuCSvOz3iBA8Z9pHhT3z8w2E1QdS3iSa8kiuqh4GffiAvdNIpUVg0FlXfH8J/2A5\nBI+AXbtWTvvcmLT36z61mnxYWGXvO60dlESOtdtqkNLOniNj5ueirZMRZrnWjLXX\nMEV5K3gLcwTDe0FWMiNiOXU=\n-----END PRIVATE KEY-----\n"
+  private_key: "-----BEGIN PRIVATE KEY-----\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQDLOlggetcCkGIQ\n14gYhtu1OiHtOSoUsgO+oeu9HAmvgCWHuwcRnUDRyUil6rFiq+dJKOzVANgKb8JC\nnHLimCt5et3tzFDY3SYM15j8OQYkGDLW17/+KWaH+iSQvD0ByFyAAlF0SclDtkvD\nKwrRh1MH4nx4HKeNhHTwpqOKsSC1/g4e4kHNfE+TzrDwlKEuZXHRFUsEe0OdQCQ1\ni5144FMXmsa7pCmWgQaPcrTRZEZgYkP8uI9yqcF2asQAYqqyLzvzv7p8S+ejTjDB\nKmzIf6Eps1ixSnTpjRtwGMHl2jc0gnez9c9K/mzbnqs1RvjnTsCZ9SURIy2Xl9EI\nEyeQoB3rAgMBAAECggEADLuq7Ny1dFLWihvu9NZyP/Bp/W0ro/X5V8GDvdVat//C\nmjak0pI0jvsFDbw0LAH9m5mwU7IvVwwPMvw5aIAZ7Te+XZlZEWqzE8foV8PnjMMQ\nCwz5LwlUrr1Z+tAzJFWePLj9yy2aVMnrBPSWmMUuoHECKnEP1cU69x8Bt9KxltAS\naAMH17hvUBp1KI5P27j9yIhgqNreR74FSYFddVadQ2UmHdMoESIqQgtWoqn92QaJ\nYYTjQMs7RqFglztX3ZB/znIAMLPGt6sfqKM2OtEFvuuThp2cE+64hqekVeS1GlCK\neYUTmDfFNfZ2vpFr3zx6AZHhOF5VhBRPGGvf51XhdQKBgQDn3mbqbCCqMFrsX9Vh\nTDKLA8j6dq9gP2cnt9gCQYGaW6p3Q0maCK4/OizdzxF5wbw3Wj4o9ZEUXHSSE7Tl\nbASLkRhwxeKXIVYCWrEC6IFNxmoa+unW/NA3xFsxIaMlAJxURybXhBSFlsSIOsla\n1gmIYu6mTZmb1AjsoPWq6ol5HwKBgQDgYN/Ej/bs2sOgTOgp7O582D10QLm/ZZnp\nbrqvTLADdE86+Hd0QobpRwVacW9/h1wH1KOP+n6TPJsQSvg/D5eH9TqR9UHq03bw\nnuJOridLBtl9lWNpDaiGm4fYY3kwQHPcvhUsAQR6MRk6Pd18xpHGW/YvJ3vcUuac\niRhgB5QltQKBgQCuNdNtXkBMnngyEO7pY6618+oVBQdPcVO369FIIJ+Xsjep08yB\nBvSkXLlJDkM7D+yySgNaEucmPTD4cAYCOd5QXnvWf1d35XwR2MIWRUqhfOpLyynW\ndaybudQqXfON4Z+TUsJEOuCQXm7bTA/tR9NxvaNBIBzBj9YEtArgl8ciUQKBgG1Z\naNQ/oQQvXTVLJb4A9P0s2U5FmQCZAFhOGXcDNaiJT2+a1YR4Q41+ijJYpBEPo59B\nVvD9ECCrYZqgHrmE3MFqlr+5OgW6RvXfSMU1hHrA/M+CNW9mM6JeO+cOG2qTjqOe\nk2zdlhQCx5uluMJtd2+nM6QpZuiqEi9pdNKf/ugdAoGAP3lfo4mpZhw8P6vHAo4z\nwmzr/ONL/TAqk8RkR5W6FLmXBcZwPT85ETA0rk5b0MsQ3ocf31ZncJYpkDY/k78E\nr6tsvmSfi4esmLAXsVXE94N8iJndP+R7A7py9x6PWY8Iz+YG9MPyjVxDGItmC/EF\nLVPq6+7273TWQi7X7+X5gA0=\n-----END PRIVATE KEY-----\n"
 };
 
 function b64u(u: Uint8Array): string {
@@ -46,7 +45,6 @@ async function getAccessToken(): Promise<string> {
   const signature = new Uint8Array(await crypto.subtle.sign("RSASSA-PKCS1-v1_5", key, enc.encode(unsigned)));
   const jwt = unsigned + "." + b64u(signature);
 
-  console.log("Sending request to Google OAuth...");
   const res = await fetch("https://oauth2.googleapis.com/token", {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
@@ -55,13 +53,13 @@ async function getAccessToken(): Promise<string> {
 
   const json = await res.json();
   console.log("Google OAuth response:", JSON.stringify(json));
-  if (json.error) throw new Error(`Google Error: ${json.error_description || json.error}`);
+  if (json.error) throw new Error(json.error_description || json.error);
   return json.access_token;
 }
 
 serve(async () => {
-  console.log("Checking notifications...");
   try {
+    console.log("Fetching pending notifications...");
     const { data: list, error } = await supabase.from("notifications")
       .select("*")
       .is("sent_at", null)
@@ -70,9 +68,9 @@ serve(async () => {
       .limit(10);
 
     if (error) throw error;
+    console.log(`Found ${list?.length ?? 0} notifications`);
     if (!list || list.length === 0) return new Response("Ok");
 
-    console.log(`Found ${list.length} notifications`);
     const token = await getAccessToken();
     console.log("Got FCM token ✓");
 
@@ -82,7 +80,7 @@ serve(async () => {
       console.log(`User ${n.user_id} has ${tokens.length} FCM tokens`);
 
       if (tokens.length > 0) {
-        for (const t of tokens) {
+        for (const t of tokens as string[]) {
           const fcmRes = await fetch(`https://fcm.googleapis.com/v1/projects/${serviceAccount.project_id}/messages:send`, {
             method: "POST",
             headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },

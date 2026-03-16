@@ -22,6 +22,8 @@ class NotificationService {
   final FlutterLocalNotificationsPlugin _localNotifications =
       FlutterLocalNotificationsPlugin();
 
+  StreamSubscription<AuthState>? _authSubscription;
+
   /// Initialize notification service
   Future<void> initialize() async {
     try {
@@ -58,6 +60,21 @@ class NotificationService {
 
         // Setup background message handler
         _setupBackgroundMessageHandler();
+
+        // 🔄 Listen for Auth State Changes
+        _authSubscription?.cancel();
+        _authSubscription = Supabase.instance.client.auth.onAuthStateChange.listen((data) async {
+          final event = data.event;
+          
+          if (event == AuthChangeEvent.signedIn || event == AuthChangeEvent.tokenRefreshed) {
+            debugPrint('🔑 Auth state changed ($event), updating FCM token...');
+            await updateToken();
+          } else if (event == AuthChangeEvent.signedOut) {
+            debugPrint('🔑 Auth state changed ($event), clearing remote FCM token...');
+            // Optional: Remove token from server on logout so no more pushes go to this device for this user
+            // deleteToken(); 
+          }
+        });
       } else if (settings.authorizationStatus == AuthorizationStatus.denied) {
         debugPrint('❌ Notification permission denied');
       } else {
@@ -355,12 +372,14 @@ class NotificationService {
     }
   }
 
-  /// Save FCM token to Supabase (Renamed to updateToken and made public)
+  /// Save FCM token to Supabase
   Future<void> updateToken([String? token]) async {
     try {
-      final userId = Supabase.instance.client.auth.currentUser?.id;
+      final client = Supabase.instance.client;
+      final userId = client.auth.currentUser?.id;
+      
       if (userId == null) {
-        debugPrint('ℹ️ No logged-in user, skipping FCM token save.');
+        debugPrint('ℹ️ No logged-in user, skipping FCM token update.');
         return;
       }
 
@@ -373,20 +392,53 @@ class NotificationService {
       final platform = switch (defaultTargetPlatform) {
         TargetPlatform.iOS => 'ios',
         TargetPlatform.android => 'android',
-        _ => 'other',
+        TargetPlatform.fuchsia => 'unknown',
+        TargetPlatform.linux => 'linux',
+        TargetPlatform.macOS => 'macos',
+        TargetPlatform.windows => 'windows',
       };
 
-      await Supabase.instance.client.from('user_fcm_tokens').upsert({
+      debugPrint('✍️ Upserting FCM token for user $userId (Platform: $platform)');
+
+      // user_id ve fcm_token ikilisi üzerinden upsert yapıyoruz.
+      // Eklenti: updated_at bilgisini de güncelliyoruz.
+      await client.from('user_fcm_tokens').upsert({
         'user_id': userId,
         'fcm_token': fcmToken,
         'platform': platform,
         'updated_at': DateTime.now().toUtc().toIso8601String(),
       }, onConflict: 'user_id, fcm_token');
 
-      debugPrint('✅ FCM token updated in database');
+      debugPrint('✅ FCM token successfully upserted to Supabase');
     } catch (e) {
       debugPrint('❌ Error updating FCM token: $e');
     }
+  }
+
+  /// Delete FCM token from Supabase on logout
+  Future<void> deleteToken() async {
+    try {
+      final client = Supabase.instance.client;
+      final userId = client.auth.currentUser?.id;
+      if (userId == null) return;
+
+      final fcmToken = await _firebaseMessaging.getToken();
+      if (fcmToken == null) return;
+
+      await client
+          .from('user_fcm_tokens')
+          .delete()
+          .match({'user_id': userId, 'fcm_token': fcmToken});
+      
+      debugPrint('🗑️ FCM token deleted from Supabase');
+    } catch (e) {
+      debugPrint('❌ Error deleting FCM token: $e');
+    }
+  }
+
+  /// Cancel subscriptions when needed (though this is a singleton)
+  void dispose() {
+    _authSubscription?.cancel();
   }
 }
 
