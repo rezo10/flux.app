@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../supabase_client.dart';
+import '../../services/notification_service.dart';
 import '../../theme.dart';
 import '../../widgets/flux_logo.dart';
 import '../../widgets/spinning_flux_logo.dart';

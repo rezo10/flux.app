@@ -10,6 +10,7 @@ import '../../widgets/spinning_flux_logo.dart';
 import 'privacy_policy_page.dart';
 import 'terms_of_service_page.dart';
 import 'email_verification_screen.dart';
+import '../../services/notification_service.dart';
 import '../home/main_scaffold.dart';
 
 class RegisterScreen extends StatefulWidget {
