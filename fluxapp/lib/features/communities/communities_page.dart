@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'dart:ui';
-
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -59,8 +59,9 @@ class _CommunitiesPageState extends State<CommunitiesPage> {
   bool _isRefreshing = false;
   Map<String, bool> _brandUnreadMap = {};
   Map<String, bool> _brandReplyMap = {};
-  Map<String, bool> _brandSupportMap = {}; // destek talebi okunmamış
-  Map<String, bool> _favoriteUnreadMap = {};
+  Map<String, int> _brandSupportMap = {}; // destek talebi okunmamış sayısı
+  Map<String, bool> _favoriteUnreadMap = {}; // chat unread
+  Map<String, int> _favoriteSupportUnreadMap = {}; // support unread sayısı
   Map<String, int> _globalUnreadMap = {};
   Map<String, dynamic>? _firstUnreadSupportCommunity;
   String? _pinnedBrand;
@@ -174,6 +175,7 @@ class _CommunitiesPageState extends State<CommunitiesPage> {
             _favoriteUnreadMap = {};
             _globalUnreadMap = {};
             _brandSupportMap = {};
+            _favoriteSupportUnreadMap = {};
             _firstUnreadSupportCommunity = null;
           });
         }
@@ -193,6 +195,7 @@ class _CommunitiesPageState extends State<CommunitiesPage> {
             _favoriteUnreadMap = {};
             _globalUnreadMap = {};
             _brandSupportMap = {};
+            _favoriteSupportUnreadMap = {};
             _firstUnreadSupportCommunity = null;
           });
         }
@@ -220,15 +223,15 @@ class _CommunitiesPageState extends State<CommunitiesPage> {
           .getUnreadReplyMapForCommunityIds(
         communityIds,
       );
-      final supportMap = await SupportUnreadService.instance
-          .getUnreadSupportMapForCommunityIds(communityIds);
+      final supportMap =
+          await SupportUnreadService.instance.getUnreadSupportCountMapForCommunityIds(communityIds);
 
       final byBrand = <String, bool>{for (final n in brandNames) n: false};
-      final byBrandReply = <String, bool>{for (final n in brandNames) n: false};
       final byFavStr = <String, bool>{};
+      final byFavSupportStr = <String, int>{};
       final byGlobal = <String, int>{};
-      final byBrandSupport = <String, bool>{
-        for (final n in brandNames) n: false
+      final byBrandSupport = <String, int>{
+        for (final n in brandNames) n: 0
       };
       Map<String, dynamic>? firstSupportComm;
       
@@ -248,8 +251,12 @@ class _CommunitiesPageState extends State<CommunitiesPage> {
           }
         }
         if (replyMap[id] == true) byBrandReply[brand] = true;
-        if (supportMap[id] == true) {
-          byBrandSupport[brand] = true;
+        if (supportMap[id] != null && supportMap[id]! > 0) {
+          final count = supportMap[id]!;
+          byBrandSupport[brand] = (byBrandSupport[brand] ?? 0) + count;
+          if (model != null && model.isNotEmpty) {
+            byFavSupportStr['${brand}_$model'] = count;
+          }
           firstSupportComm ??= c; // ilk karşılaşılan community'yi tutarız
         }
       }
@@ -259,6 +266,7 @@ class _CommunitiesPageState extends State<CommunitiesPage> {
           _brandReplyMap = byBrandReply;
           _brandSupportMap = byBrandSupport;
           _favoriteUnreadMap = byFavStr;
+          _favoriteSupportUnreadMap = byFavSupportStr;
           _globalUnreadMap = byGlobal;
           _firstUnreadSupportCommunity = firstSupportComm;
         });
@@ -270,6 +278,7 @@ class _CommunitiesPageState extends State<CommunitiesPage> {
           _brandUnreadMap = {};
           _brandReplyMap = {};
           _favoriteUnreadMap = {};
+          _favoriteSupportUnreadMap = {};
           _globalUnreadMap = {};
           _brandSupportMap = {};
           _firstUnreadSupportCommunity = null;
@@ -337,6 +346,51 @@ class _CommunitiesPageState extends State<CommunitiesPage> {
     );
   }
 
+  void _showNotificationLegend() {
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          backgroundColor: FluxColors.surfaceElevated,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          title: const Text(
+            'Bildirim Açıklamaları',
+            style: TextStyle(color: FluxColors.textPrimary, fontWeight: FontWeight.bold),
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _LegendItem(
+                icon: _PremiumUnreadBadge(hasReply: false),
+                text: 'Yeni mesajlar var',
+              ),
+              const SizedBox(height: 12),
+              _LegendItem(
+                icon: _PremiumUnreadBadge(hasReply: true),
+                text: 'Size özel bahsetme var',
+              ),
+              const SizedBox(height: 12),
+              _LegendItem(
+                icon: _SupportUnreadBadge(),
+                text: 'Destek talebinize yeni yorum geldi',
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text(
+                'Tamam',
+                style: TextStyle(color: FluxColors.primaryAction, fontWeight: FontWeight.w600),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final topPadding = MediaQuery.of(context).padding.top + kToolbarHeight;
@@ -344,11 +398,30 @@ class _CommunitiesPageState extends State<CommunitiesPage> {
       backgroundColor: FluxColors.chatBackground,
       extendBodyBehindAppBar: true,
       appBar: AppBar(
+        title: const Text(
+          'Topluluk',
+          style: TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.bold,
+            fontSize: 22,
+          ),
+        ),
+        centerTitle: true,
         backgroundColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
-        title: const Text('Topluluk'),
+        actions: [
+          IconButton(
+            onPressed: _showNotificationLegend,
+            icon: Icon(
+              Icons.info_outline_rounded,
+              color: Colors.white.withOpacity(0.7),
+              size: 26,
+            ),
+          ),
+          const SizedBox(width: 8),
+        ],
       ),
       body: _buildPremiumCommunitiesBackground(
         Stack(
@@ -425,95 +498,10 @@ class _CommunitiesPageState extends State<CommunitiesPage> {
                       brandReplyMap: _brandReplyMap,
                       brandSupportMap: _brandSupportMap,
                       favoriteUnreadMap: _favoriteUnreadMap,
+                      favoriteSupportUnreadMap: _favoriteSupportUnreadMap,
                       globalUnreadMap: _globalUnreadMap,
-                      topPadding: topPadding + (_firstUnreadSupportCommunity != null ? 72 : 0),
+                      topPadding: topPadding,
                     ),
-                    if (_firstUnreadSupportCommunity != null)
-                      Positioned(
-                        top: topPadding + 6,
-                        left: 16,
-                        right: 16,
-                        child: Material(
-                          color: Colors.transparent,
-                          child: InkWell(
-                            onTap: () {
-                              HapticService.instance.selectionClick();
-                              Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder: (_) => CommunityChatPage(
-                                    community: _firstUnreadSupportCommunity!,
-                                    initialTab: 2, // Destek tabı açılır
-                                  ),
-                                ),
-                              ).then((_) => _loadUnreadIndicators());
-                            },
-                            borderRadius: BorderRadius.circular(16),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFFF8C00).withOpacity(0.12),
-                                borderRadius: BorderRadius.circular(16),
-                                border: Border.all(
-                                  color: const Color(0xFFFF8C00).withOpacity(0.4),
-                                  width: 1.5,
-                                ),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: const Color(0xFFFF8C00).withOpacity(0.15),
-                                    blurRadius: 8,
-                                    offset: const Offset(0, 4),
-                                  ),
-                                ],
-                              ),
-                              child: Row(
-                                children: [
-                                  Container(
-                                    padding: const EdgeInsets.all(8),
-                                    decoration: BoxDecoration(
-                                      color: const Color(0xFFFF6B00).withOpacity(0.2),
-                                      shape: BoxShape.circle,
-                                    ),
-                                    child: const Icon(
-                                      Icons.mark_email_unread_rounded,
-                                      color: Color(0xFFFF8C00),
-                                      size: 20,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 12),
-                                  const Expanded(
-                                    child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          'Taleplerim',
-                                          style: TextStyle(
-                                            color: Colors.white,
-                                            fontWeight: FontWeight.w600,
-                                            fontSize: 14,
-                                          ),
-                                        ),
-                                        SizedBox(height: 2),
-                                        Text(
-                                          'Okunmamış destek mesajınız var.',
-                                          style: TextStyle(
-                                            color: Colors.white70,
-                                            fontSize: 12,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  const Icon(
-                                    Icons.arrow_forward_ios_rounded,
-                                    color: Color(0xFFFF8C00),
-                                    size: 16,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
                   ],
                 );
               },
@@ -717,11 +705,11 @@ class _BrandTile extends StatelessWidget {
                     ],
                   ),
                 ],
-              ],
-            ),
-          ),
-        ),
-      ),
+              </Column>
+            </Padding>
+          </InkWell>
+        </Ink>
+      </Material>
     );
   }
 
@@ -892,6 +880,32 @@ class _SupportUnreadBadge extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _LegendItem extends StatelessWidget {
+  final Widget icon;
+  final String text;
+
+  const _LegendItem({required this.icon, required this.text});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        SizedBox(
+          width: 80, // Fixed width for alignment
+          child: Align(alignment: Alignment.centerLeft, child: icon),
+        ),
+        const SizedBox(width: 16),
+        Expanded(
+          child: Text(
+            text,
+            style: const TextStyle(color: FluxColors.textPrimary, fontSize: 14),
+          ),
+        ),
+      ],
     );
   }
 }

@@ -28,8 +28,9 @@ class FloatingBrandsView extends StatefulWidget {
   final List<Map<String, dynamic>> brands;
   final Map<String, bool> brandUnreadMap;
   final Map<String, bool> brandReplyMap;
-  final Map<String, bool> brandSupportMap;
+  final Map<String, int> brandSupportMap;
   final Map<String, bool> favoriteUnreadMap;
+  final Map<String, int> favoriteSupportUnreadMap;
   final Map<String, int> globalUnreadMap;
   final double topPadding;
 
@@ -40,6 +41,7 @@ class FloatingBrandsView extends StatefulWidget {
     required this.brandReplyMap,
     required this.brandSupportMap,
     required this.favoriteUnreadMap,
+    required this.favoriteSupportUnreadMap,
     required this.globalUnreadMap,
     required this.topPadding,
   });
@@ -267,13 +269,20 @@ class _FloatingBrandsViewState extends State<FloatingBrandsView>
                   spacing: 12.0,
                   runSpacing: 16.0,
                   children: [
-                    for (int i = 0; i < widget.brands.length; i++)
-                      _FloatingBubble(
-                        brand: widget.brands[i],
-                        isSelected: _selectedBrand != null &&
-                            _selectedBrand!['id'] == widget.brands[i]['id'],
-                        anySelected: _selectedBrand != null,
-                        onTap: () => _onBrandTapped(widget.brands[i]),
+                    for (final brand in widget.brands)
+                      Builder(
+                        builder: (context) {
+                          final name = brand['name']?.toString() ?? '';
+                          return _FloatingBubble(
+                            brand: brand,
+                            isSelected: _selectedBrand != null &&
+                                _selectedBrand!['id'] == brand['id'],
+                            anySelected: _selectedBrand != null,
+                            hasUnread: widget.brandUnreadMap[name] == true,
+                            hasSupportUnread: widget.brandSupportMap[name] ?? 0,
+                            onTap: () => _onBrandTapped(brand),
+                          );
+                        },
                       ),
                     
                     // ── "Request brand" bubble ────────────────────────────────────────────
@@ -357,6 +366,7 @@ class _FloatingBrandsViewState extends State<FloatingBrandsView>
                       final title = (fav['brand']?['name']?.toString() ?? '') + ' ' + (fav['model']?['name']?.toString() ?? '');
                       final favKey = '${fav['brand']?['name']}_${fav['model']?['name']}';
                       final hasFavUnread = widget.favoriteUnreadMap[favKey] == true;
+                      final hasFavSupport = widget.favoriteSupportUnreadMap[favKey] == true;
                       return Padding(
                         padding: const EdgeInsets.only(bottom: 10),
                         child: _GlobalActionRow(
@@ -365,6 +375,7 @@ class _FloatingBrandsViewState extends State<FloatingBrandsView>
                           onTap: () => _openFavoriteModel(fav),
                           isFavoriteStyle: true,
                           hasUnread: hasFavUnread,
+                          hasSupportUnread: widget.favoriteSupportUnreadMap[favKey] ?? 0,
                         ),
                       );
                     }).toList(),
@@ -420,16 +431,19 @@ class _FloatingBrandsViewState extends State<FloatingBrandsView>
 
 // ─── Single floating bubble ───────────────────────────────────────────────────
 
-class _FloatingBubble extends StatelessWidget {
   final Map<String, dynamic> brand;
   final bool isSelected;
   final bool anySelected;
+  final bool hasUnread;
+  final int hasSupportUnread;
   final VoidCallback onTap;
 
   const _FloatingBubble({
     required this.brand,
     required this.isSelected,
     required this.anySelected,
+    this.hasUnread = false,
+    this.hasSupportUnread = 0,
     required this.onTap,
   });
 
@@ -452,6 +466,8 @@ class _FloatingBubble extends StatelessWidget {
           label: name,
           color: color,
           isSelected: isSelected,
+          hasUnread: hasUnread,
+          hasSupportUnread: hasSupportUnread,
           onTap: onTap,
         ),
       ),
@@ -461,16 +477,19 @@ class _FloatingBubble extends StatelessWidget {
 
 // ─── Pill / badge shape ────────────────────────────────────────────────────────
 
-class _BubblePill extends StatelessWidget {
   final String label;
   final Color color;
   final bool isSelected;
+  final bool hasUnread;
+  final int hasSupportUnread;
   final VoidCallback onTap;
 
   const _BubblePill({
     required this.label,
     required this.color,
     required this.isSelected,
+    this.hasUnread = false,
+    this.hasSupportUnread = 0,
     required this.onTap,
   });
 
@@ -512,6 +531,36 @@ class _BubblePill extends StatelessWidget {
                 letterSpacing: 0.5,
               ),
             ),
+            
+            // Notification Dots
+            if (hasUnread) ...[
+              const SizedBox(width: 8),
+              Container(
+                width: 8,
+                height: 8,
+                decoration: const BoxDecoration(
+                  color: Color(0xFF4A90E2),
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(color: Color(0xFF4A90E2), blurRadius: 4),
+                  ],
+                ),
+              ),
+            ],
+            if (hasSupportUnread > 0) ...[
+              const SizedBox(width: 6),
+              Container(
+                width: 8,
+                height: 8,
+                decoration: const BoxDecoration(
+                  color: Color(0xFFFF8C00),
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(color: Color(0xFFFF8C00), blurRadius: 4),
+                  ],
+                ),
+              ),
+            ],
           ],
         ),
       ),
@@ -647,7 +696,8 @@ class _GlobalActionRow extends StatelessWidget {
   final bool isFavoriteStyle;
   final String? infoText;
   final int unreadCount;
-  final bool hasUnread;
+  final bool hasUnread; // Mavi: yeni mesaj
+  final int hasSupportUnread; // Turuncu: destek yanıtı sayısı
 
   const _GlobalActionRow({
     required this.icon,
@@ -657,6 +707,7 @@ class _GlobalActionRow extends StatelessWidget {
     this.infoText,
     this.unreadCount = 0,
     this.hasUnread = false,
+    this.hasSupportUnread = 0,
   });
 
   @override
@@ -703,16 +754,25 @@ class _GlobalActionRow extends StatelessWidget {
               if (unreadCount > 0)
                 _UnreadBadge(count: unreadCount, isFavorite: isFavoriteStyle),
               if (unreadCount > 0) const SizedBox(width: 8),
+              
+              // Mavi Nokta (Yeni Mesaj)
               if (unreadCount <= 0 && hasUnread)
                 Container(
-                  width: 8,
-                  height: 8,
-                  margin: const EdgeInsets.only(right: 8),
-                  decoration: const BoxDecoration(
+                  width: 10,
+                  height: 10,
+                  margin: const EdgeInsets.only(right: 6),
+                  decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: Color(0xFFFF3B30),
+                    color: const Color(0xFF4A90E2),
+                    boxShadow: [
+                      BoxShadow(color: const Color(0xFF4A90E2).withOpacity(0.5), blurRadius: 6, spreadRadius: 1),
+                    ],
                   ),
                 ),
+              
+              // Turuncu Nokta (Destek Yanıtı)
+              if (hasSupportUnread > 0)
+                _SupportUnreadBadge(count: hasSupportUnread),
               if (infoText != null)
                 GestureDetector(
                   onTap: () {
@@ -1103,6 +1163,39 @@ class _UnreadBadge extends StatelessWidget {
           color: mainColor,
           fontSize: 11,
           fontWeight: FontWeight.w700,
+        ),
+      ),
+    );
+  }
+}
+class _SupportUnreadBadge extends StatelessWidget {
+  final int count;
+  const _SupportUnreadBadge({this.count = 0});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: const BoxDecoration(
+        color: Color(0xFFFF8C00), // Orange
+        shape: BoxShape.circle,
+        boxShadow: [
+          BoxShadow(
+            color: Color(0xFFFF8C00),
+            blurRadius: 4,
+            spreadRadius: 1,
+          )
+        ],
+      ),
+      constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
+      child: Center(
+        child: Text(
+          count > 99 ? '99+' : count.toString(),
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 9,
+            fontWeight: FontWeight.bold,
+          ),
         ),
       ),
     );

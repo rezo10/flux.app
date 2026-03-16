@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:ui';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -68,8 +69,9 @@ class _MainScaffoldState extends State<MainScaffold>
       _refreshCommunityUnread(force: true);
       _refreshDmUnread(force: true);
       _listenToProfileAvatar();
-      // Auth değişince (login/register) token'ı veritabanında güncelle
-      NotificationService.instance.updateToken();
+      if (!kIsWeb) {
+        NotificationService.instance.updateToken();
+      }
     });
     CommunityUnreadService.instance.hasAnyUnreadNotifier
         .addListener(_onUnreadChanged);

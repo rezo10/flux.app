@@ -67,6 +67,15 @@ class _CommunityChatPageState extends State<CommunityChatPage>
     if (_isPopularDiscussion) {
       _loadPopularTopic();
     }
+    _loadSupportUnreadCount();
+    SupportUnreadService.instance.updateTrigger.addListener(_loadSupportUnreadCount);
+  }
+
+  Future<void> _loadSupportUnreadCount() async {
+    final cid = _communityId;
+    if (cid == null) return;
+    final count = await SupportUnreadService.instance.getUnreadSupportCountForCommunity(cid);
+    if (mounted) setState(() => _supportUnreadCount = count);
   }
 
   Future<void> _loadPopularTopic() async {
@@ -86,6 +95,7 @@ class _CommunityChatPageState extends State<CommunityChatPage>
 
   @override
   void dispose() {
+    SupportUnreadService.instance.updateTrigger.removeListener(_loadSupportUnreadCount);
     _tabController.dispose();
     super.dispose();
   }
@@ -201,6 +211,7 @@ class _CommunityChatPageState extends State<CommunityChatPage>
   bool _isSearching = false;
   bool _supportAlertsEnabled = false;
   bool _supportAlertsLoading = false;
+  int _supportUnreadCount = 0;
   static const String _supportAlertPrefPrefix = 'flux_support_alerts_v1';
 
   @override
@@ -562,7 +573,10 @@ class _CommunityChatPageState extends State<CommunityChatPage>
                             alignment: const Alignment(1.0, -0.2), // Ekranda çizdiğiniz gibi ortanın biraz üzeri sağ köşe
                             child: Padding(
                               padding: const EdgeInsets.only(right: 8.0),
-                              child: _CompactVerticalTabBar(controller: _tabController),
+                              child: _CompactVerticalTabBar(
+                                controller: _tabController,
+                                supportUnreadCount: _supportUnreadCount,
+                              ),
                             ),
                           ),
                         if (_isPopularDiscussion)
@@ -1053,7 +1067,6 @@ class _CreateTicketSheetState extends State<_CreateTicketSheet> {
   }
 }
 
-/// Ticket display data (from support_posts).
 class _TicketDisplayData {
   final String id;
   final String title;
@@ -1068,6 +1081,7 @@ class _TicketDisplayData {
   final int commentCount;
   final String timeAgo;
   final int helpfulCount;
+  final bool hasUnread;
 
   const _TicketDisplayData({
     required this.id,
@@ -1083,6 +1097,7 @@ class _TicketDisplayData {
     required this.commentCount,
     required this.timeAgo,
     required this.helpfulCount,
+    this.hasUnread = false,
   });
 }
 
@@ -1334,6 +1349,8 @@ class _DestekTicketFeedState extends State<_DestekTicketFeed> {
       }
     }
 
+    final unreadTickIds = await SupportUnreadService.instance.getUnreadTicketIds(postIds);
+
     final now = DateTime.now().toUtc();
     for (int i = 0; i < list.length; i++) {
       int minutesOffset = 10;
@@ -1368,6 +1385,7 @@ class _DestekTicketFeedState extends State<_DestekTicketFeed> {
         commentCount: commentCountByTicket[idStr] ?? 0,
         timeAgo: _formatTimeAgo(createdAt),
         helpfulCount: row['helpful_count'] as int? ?? 0,
+        hasUnread: unreadTickIds.contains(idStr),
       );
     }).toList();
   }
@@ -1740,13 +1758,35 @@ class _TicketCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              ticket.title,
-              style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w500,
-                color: FluxColors.textPrimary,
-              ),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    ticket.title,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w500,
+                      color: FluxColors.textPrimary,
+                    ),
+                  ),
+                ),
+                if (ticket.hasUnread)
+                  Container(
+                    width: 10,
+                    height: 10,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFF8C00),
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(0xFFFF8C00).withOpacity(0.5),
+                          blurRadius: 6,
+                          spreadRadius: 1,
+                        )
+                      ],
+                    ),
+                  ),
+              ],
             ),
             const SizedBox(height: 10),
             Row(
@@ -5077,10 +5117,13 @@ class ChatMessageRef {
 }
 
 /// İnceliği ve minimalist yapısıyla hiç yer kaplamayan yüzen sağ menü.
-class _CompactVerticalTabBar extends StatelessWidget {
   final TabController controller;
+  final int supportUnreadCount;
 
-  const _CompactVerticalTabBar({required this.controller});
+  const _CompactVerticalTabBar({
+    required this.controller,
+    this.supportUnreadCount = 0,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -5116,7 +5159,7 @@ class _CompactVerticalTabBar extends StatelessWidget {
                   _buildTab(1, Icons.build_outlined, const Color(0xFF00BFA5)), // Yeşilimsi mavi
                   const SizedBox(height: 8),
                   // Siren hissi vermesi için aktif bildirim/alarm ikonu ve turuncu renk
-                  _buildTab(2, Icons.notifications_active_rounded, Colors.deepOrangeAccent),
+                  _buildTab(2, Icons.notifications_active_rounded, Colors.deepOrangeAccent, showBadge: supportUnreadCount > 0, badgeCount: supportUnreadCount),
                 ],
               ),
             ),
@@ -5126,7 +5169,7 @@ class _CompactVerticalTabBar extends StatelessWidget {
     );
   }
 
-  Widget _buildTab(int index, IconData iconData, Color activeColor) {
+  Widget _buildTab(int index, IconData iconData, Color activeColor, {bool showBadge = false, int badgeCount = 0}) {
     final isSelected = controller.index == index;
     return GestureDetector(
       onTap: () {
@@ -5134,31 +5177,62 @@ class _CompactVerticalTabBar extends StatelessWidget {
         controller.animateTo(index);
       },
       behavior: HitTestBehavior.opaque,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 250),
-        width: 32, // İkonlara uygun biraz genişlik
-        height: 32, // Metin olmadığı için kare ve kompakt form
-        decoration: BoxDecoration(
-          color: isSelected ? activeColor.withOpacity(0.85) : Colors.transparent,
-          borderRadius: BorderRadius.circular(16),
-          border: isSelected ? Border.all(color: Colors.white.withOpacity(0.2), width: 0.5) : null,
-          boxShadow: isSelected
-              ? [
-                  BoxShadow(
-                    color: activeColor.withOpacity(0.3),
-                    blurRadius: 6,
-                    offset: const Offset(0, 2),
-                  )
-                ]
-              : null,
-        ),
-        child: Center(
-          child: Icon(
-            iconData,
-            size: 18,
-            color: isSelected ? Colors.white : Colors.white54,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 250),
+            width: 32, // İkonlara uygun biraz genişlik
+            height: 32, // Metin olmadığı için kare ve kompakt form
+            decoration: BoxDecoration(
+              color: isSelected ? activeColor.withOpacity(0.85) : Colors.transparent,
+              borderRadius: BorderRadius.circular(16),
+              border: isSelected ? Border.all(color: Colors.white.withOpacity(0.2), width: 0.5) : null,
+              boxShadow: isSelected
+                  ? [
+                      BoxShadow(
+                        color: activeColor.withOpacity(0.3),
+                        blurRadius: 6,
+                        offset: const Offset(0, 2),
+                      )
+                    ]
+                  : null,
+            ),
+            child: Center(
+              child: Icon(
+                iconData,
+                size: 18,
+                color: isSelected ? Colors.white : Colors.white54,
+              ),
+            ),
           ),
-        ),
+          if (showBadge)
+            Positioned(
+              top: -4,
+              right: -4,
+              child: Container(
+                padding: const EdgeInsets.all(4),
+                decoration: const BoxDecoration(
+                  color: Color(0xFFFF8C00),
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(color: Colors.black26, blurRadius: 4, offset: Offset(0, 2)),
+                  ],
+                ),
+                constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
+                child: Center(
+                  child: Text(
+                    badgeCount > 99 ? '99+' : badgeCount.toString(),
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 9,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }

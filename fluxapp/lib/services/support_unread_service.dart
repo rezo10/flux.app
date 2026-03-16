@@ -83,24 +83,21 @@ class SupportUnreadService {
 
   /// Verilen community ID listesi için hangi community'nin okunmamış destek talebi
   /// yorumu olduğunu döndürür: { communityId: bool }
-  Future<Map<String, bool>> getUnreadSupportMapForCommunityIds(
+  Future<Map<String, int>> getUnreadSupportCountMapForCommunityIds(
       List<String> communityIds) async {
-    final result = <String, bool>{for (final id in communityIds) id: false};
+    final result = <String, int>{for (final id in communityIds) id: 0};
     final userId = supabase.auth.currentUser?.id;
     if (userId == null || communityIds.isEmpty) return result;
 
     try {
-      // 1. Bu community'lerdeki tüm ticket'ları çek (community_id ile)
       final ticketsRes = await supabase
           .from('support_posts')
           .select('id, created_at, community_id, profile_id')
           .inFilter('community_id', communityIds);
 
-      final tickets =
-          (ticketsRes as List<dynamic>).cast<Map<String, dynamic>>();
+      final tickets = (ticketsRes as List<dynamic>).cast<Map<String, dynamic>>();
       if (tickets.isEmpty) return result;
 
-      // ticket_id → {community_id, created_at}
       final Map<String, String> ticketToCommunity = {};
       final Map<String, DateTime> ticketCreatedAt = {};
       for (final t in tickets) {
@@ -115,89 +112,219 @@ class SupportUnreadService {
       final allTicketIds = ticketToCommunity.keys.toList();
       if (allTicketIds.isEmpty) return result;
 
-      // 2. Kullanıcının bu ticket'lara yaptığı yorumları çek (katılım tespiti)
       final myCommentsRes = await supabase
           .from('support_post_comments')
           .select('support_post_id, created_at')
           .inFilter('support_post_id', allTicketIds)
-          .eq('profile_id', userId)
-          .order('created_at', ascending: false);
+          .eq('profile_id', userId);
 
-      // ticket_id → kullanıcının son yorum tarihi
       final Map<String, DateTime> myLastCommentAt = {};
-      for (final row
-          in (myCommentsRes as List<dynamic>).cast<Map<String, dynamic>>()) {
-        final tid = row['support_post_id'] as String? ?? '';
+      for (final row in (myCommentsRes as List).cast<Map<String, dynamic>>()) {
+        final tid = row['support_post_id'] as String;
         final t = _parseUtc(row['created_at'] as String?);
-        if (tid.isEmpty || t == null) continue;
-        if (!myLastCommentAt.containsKey(tid) ||
-            t.isAfter(myLastCommentAt[tid]!)) {
+        if (t != null && (!myLastCommentAt.containsKey(tid) || t.isAfter(myLastCommentAt[tid]!))) {
           myLastCommentAt[tid] = t;
         }
       }
 
-      // 3. Tickets where user is owner OR participant
       final Set<String> relevantTickets = {
-        // sahip olduğu ticket'lar
-        ...tickets
-            .where((t) => t['profile_id'] == userId)
-            .map((t) => t['id'] as String? ?? '')
-            .where((id) => id.isNotEmpty),
-        // yorum yaptığı ticket'lar
+        ...tickets.where((t) => t['profile_id'] == userId).map((t) => t['id'] as String).where((id) => id.isNotEmpty),
         ...myLastCommentAt.keys,
       };
 
       if (relevantTickets.isEmpty) return result;
 
-      final state = await _readState();
-
-      // 4. Bu ticket'lara başkalarının yazdığı yorumları kontrol et
       final othersCommentsRes = await supabase
           .from('support_post_comments')
           .select('support_post_id, created_at')
           .inFilter('support_post_id', relevantTickets.toList())
-          .neq('profile_id', userId)
-          .order('created_at', ascending: false);
+          .neq('profile_id', userId);
 
-      final othersComments =
-          (othersCommentsRes as List<dynamic>).cast<Map<String, dynamic>>();
+      final state = await _readState();
+      final Map<String, Set<String>> communityToUnreadTickets = {};
 
-      for (final comment in othersComments) {
-        final tid = comment['support_post_id'] as String? ?? '';
+      for (final comment in (othersCommentsRes as List).cast<Map<String, dynamic>>()) {
+        final tid = comment['support_post_id'] as String;
+        final cid = ticketToCommunity[tid];
+        if (cid == null) continue;
+
         final cTime = _parseUtc(comment['created_at'] as String?);
-        if (tid.isEmpty || cTime == null) continue;
-
-        final communityId = ticketToCommunity[tid];
-        if (communityId == null) continue;
-
-        // Zaten unread işaretliyse atla
-        if (result[communityId] == true) continue;
+        if (cTime == null) continue;
 
         final stateRow = state[tid];
         DateTime? seenAt;
-
         if (stateRow != null) {
-          // Ticket detayına daha önce girilmiş
-          seenAt = _parseUtc(stateRow['lastSeenMessageAt']) ??
-              _parseUtc(stateRow['lastVisitedAt']);
+          seenAt = _parseUtc(stateRow['lastSeenMessageAt']) ?? _parseUtc(stateRow['lastVisitedAt']);
         } else if (myLastCommentAt.containsKey(tid)) {
-          // Ticket'a yorum yapmış ama detay sayfasını açmamış
-          // → son kendi yorumunu seenAt olarak kullan
           seenAt = myLastCommentAt[tid];
         } else {
-          // Sadece sahip olduğu ticket, hiç açmamış → ticket created_at referans
           seenAt = ticketCreatedAt[tid];
         }
 
         if (seenAt != null && cTime.isAfter(seenAt)) {
-          result[communityId] = true;
+          communityToUnreadTickets.putIfAbsent(cid, () => {}).add(tid);
         }
       }
-    } catch (e) {
-      debugPrint('SupportUnreadService.getUnreadSupportMapForCommunityIds: $e');
-    }
 
+      communityToUnreadTickets.forEach((cid, tickets) {
+        result[cid] = tickets.length;
+      });
+    } catch (_) {}
     return result;
+  }
+
+  /// Verilen ticket ID listesi içinden hangilerinin okunmamış olduğunu döndürür.
+  Future<Set<String>> getUnreadTicketIds(List<String> ticketIds) async {
+    final Set<String> unreadIds = {};
+    final userId = supabase.auth.currentUser?.id;
+    if (userId == null || ticketIds.isEmpty) return unreadIds;
+
+    try {
+      // 1. Kullanıcının sahip olduğu veya yorum yaptığı ticket'ları çekelim
+      // (Aslında gelen listedeki hepsi relevant olmayabilir ama verimlilik için sadece gelenlerle sınırlıyoruz)
+      final myTicketsRes = await supabase
+          .from('support_posts')
+          .select('id, created_at, profile_id')
+          .inFilter('id', ticketIds);
+      
+      final ticketCreatedAt = <String, DateTime>{};
+      final Set<String> myOwnedTickets = {};
+      for (final t in (myTicketsRes as List)) {
+        final id = t['id'] as String;
+        final createdAt = _parseUtc(t['created_at'] as String?);
+        if (createdAt != null) ticketCreatedAt[id] = createdAt;
+        if (t['profile_id'] == userId) myOwnedTickets.add(id);
+      }
+
+      final myCommentsRes = await supabase
+          .from('support_post_comments')
+          .select('support_post_id, created_at')
+          .inFilter('support_post_id', ticketIds)
+          .eq('profile_id', userId);
+
+      final myLastCommentAt = <String, DateTime>{};
+      for (final c in (myCommentsRes as List)) {
+        final tid = c['support_post_id'] as String;
+        final t = _parseUtc(c['created_at'] as String?);
+        if (t != null && (!myLastCommentAt.containsKey(tid) || t.isAfter(myLastCommentAt[tid]!))) {
+          myLastCommentAt[tid] = t;
+        }
+      }
+
+      final Set<String> relevantTickets = {...myOwnedTickets, ...myLastCommentAt.keys};
+      if (relevantTickets.isEmpty) return unreadIds;
+
+      // 2. Başkalarının yorumlarını çek
+      final othersCommentsRes = await supabase
+          .from('support_post_comments')
+          .select('support_post_id, created_at')
+          .inFilter('support_post_id', relevantTickets.toList())
+          .neq('profile_id', userId);
+
+      final state = await _readState();
+      for (final comment in (othersCommentsRes as List)) {
+        final tid = comment['support_post_id'] as String;
+        final cTime = _parseUtc(comment['created_at'] as String?);
+        if (cTime == null) continue;
+
+        // Daha önce bulunmuşsa atla
+        if (unreadIds.contains(tid)) continue;
+
+        final stateRow = state[tid];
+        DateTime? seenAt;
+        if (stateRow != null) {
+          seenAt = _parseUtc(stateRow['lastSeenMessageAt']) ?? _parseUtc(stateRow['lastVisitedAt']);
+        } else if (myLastCommentAt.containsKey(tid)) {
+          seenAt = myLastCommentAt[tid];
+        } else {
+          seenAt = ticketCreatedAt[tid];
+        }
+
+        if (seenAt != null && cTime.isAfter(seenAt)) {
+          unreadIds.add(tid);
+        }
+      }
+    } catch (_) {}
+    return unreadIds;
+  }
+
+  Future<int> getUnreadSupportCountForCommunity(String communityId) async {
+    final userId = supabase.auth.currentUser?.id;
+    if (userId == null) return 0;
+
+    try {
+      final ticketsRes = await supabase
+          .from('support_posts')
+          .select('id, created_at, profile_id')
+          .eq('community_id', communityId);
+
+      final tickets = (ticketsRes as List<dynamic>).cast<Map<String, dynamic>>();
+      if (tickets.isEmpty) return 0;
+
+      final Map<String, DateTime> ticketCreatedAt = {};
+      final Set<String> myOwnedTickets = {};
+      for (final t in tickets) {
+        final id = t['id'] as String;
+        final createdAt = _parseUtc(t['created_at'] as String?);
+        if (createdAt != null) ticketCreatedAt[id] = createdAt;
+        if (t['profile_id'] == userId) myOwnedTickets.add(id);
+      }
+
+      final myCommentsRes = await supabase
+          .from('support_post_comments')
+          .select('support_post_id, created_at')
+          .inFilter('support_post_id', ticketCreatedAt.keys.toList())
+          .eq('profile_id', userId);
+
+      final Map<String, DateTime> myLastCommentAt = {};
+      for (final row in (myCommentsRes as List).cast<Map<String, dynamic>>()) {
+        final tid = row['support_post_id'] as String;
+        final t = _parseUtc(row['created_at'] as String?);
+        if (t != null && (!myLastCommentAt.containsKey(tid) || t.isAfter(myLastCommentAt[tid]!))) {
+          myLastCommentAt[tid] = t;
+        }
+      }
+
+      final Set<String> relevantTickets = {...myOwnedTickets, ...myLastCommentAt.keys};
+      if (relevantTickets.isEmpty) return 0;
+
+      final othersCommentsRes = await supabase
+          .from('support_post_comments')
+          .select('support_post_id, created_at')
+          .inFilter('support_post_id', relevantTickets.toList())
+          .neq('profile_id', userId);
+
+      final state = await _readState();
+      int unreadCount = 0;
+      final Set<String> unreadIdSet = {};
+
+      for (final comment in (othersCommentsRes as List).cast<Map<String, dynamic>>()) {
+        final tid = comment['support_post_id'] as String;
+        if (unreadIdSet.contains(tid)) continue;
+
+        final cTime = _parseUtc(comment['created_at'] as String?);
+        if (cTime == null) continue;
+
+        final stateRow = state[tid];
+        DateTime? seenAt;
+        if (stateRow != null) {
+          seenAt = _parseUtc(stateRow['lastSeenMessageAt']) ?? _parseUtc(stateRow['lastVisitedAt']);
+        } else if (myLastCommentAt.containsKey(tid)) {
+          seenAt = myLastCommentAt[tid];
+        } else {
+          seenAt = ticketCreatedAt[tid];
+        }
+
+        if (seenAt != null && cTime.isAfter(seenAt)) {
+          unreadIdSet.add(tid);
+          unreadCount++;
+        }
+      }
+      return unreadCount;
+    } catch (e) {
+      debugPrint('getUnreadSupportCountForCommunity error: $e');
+      return 0;
+    }
   }
 
   Future<void> refreshHasAnyUnread({bool force = false}) async {
