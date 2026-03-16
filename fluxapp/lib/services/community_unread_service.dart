@@ -14,9 +14,11 @@ class CommunityUnreadService {
   static const String _storageKeyPrefix = 'flux_community_read_state_v1';
 
   final ValueNotifier<bool> hasAnyUnreadNotifier = ValueNotifier<bool>(false);
+  final ValueNotifier<int> totalUnreadCountNotifier = ValueNotifier<int>(0);
   final ValueNotifier<int> updateTrigger = ValueNotifier<int>(0);
 
   bool _hasAnyUnread = false;
+  int _totalUnreadCount = 0;
   DateTime? _lastGlobalRefreshAt;
 
   // In-memory count cache: community_id → unread count
@@ -26,6 +28,7 @@ class CommunityUnreadService {
   static DateTime? _lastCountCacheAt;
 
   bool get hasAnyUnread => _hasAnyUnread;
+  int get totalUnreadCount => _totalUnreadCount;
 
   Future<void> markCommunityRead({
     required String communityId,
@@ -94,22 +97,45 @@ class CommunityUnreadService {
         } catch (_) {}
       }
 
-      if (favSet.isNotEmpty) {
-        final unreadCommunityIds = unreadMap.entries.where((e) => e.value).map((e) => e.key).toList();
+      if (favSet.isNotEmpty || true) { // Always check for global chats
+        final unreadCountMap = await getUnreadCountMapForCommunityIds(activeCommunityIds);
+        final unreadCommunityIds = unreadCountMap.entries.where((e) => e.value > 0).map((e) => e.key).toList();
+        
         if (unreadCommunityIds.isNotEmpty) {
            try {
              final res = await supabase.from('communities').select('id, brand, model').inFilter('id', unreadCommunityIds);
+             int totalCount = 0;
+             bool hasFav = false;
+             
              for (final row in res as List) {
+               final id = row['id']?.toString() ?? '';
                final b = row['brand']?.toString() ?? '';
                final m = row['model']?.toString() ?? '';
+               final count = unreadCountMap[id] ?? 0;
+
+               // Favorilerde var mı?
                if (favSet.contains('${b}_$m')) {
-                   hasFavUnread = true;
-                   break;
+                   hasFav = true;
+                   totalCount += count;
+               } 
+               // Veya Genel markasına mı ait? (Genel Sohbet veya Popüler Tartışma)
+               else if (b == 'Genel') {
+                 hasFav = true;
+                 totalCount += count;
                }
              }
+             hasFavUnread = hasFav;
+             _totalUnreadCount = totalCount;
+             totalUnreadCountNotifier.value = totalCount;
            } catch (_) {}
+        } else {
+          _totalUnreadCount = 0;
+          totalUnreadCountNotifier.value = 0;
         }
       }
+    } else {
+      _totalUnreadCount = 0;
+      totalUnreadCountNotifier.value = 0;
     }
 
     _setHasAnyUnreadValue(hasFavUnread);

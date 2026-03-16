@@ -41,7 +41,7 @@ Future<void> main() async {
   if (!kIsWeb) {
     Firebase.initializeApp().then((_) {
       FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
-      return NotificationService().initialize();
+      return NotificationService.instance.initialize();
     }).catchError((e) {
       debugPrint('Firebase/Notification init error: $e');
     });

@@ -61,6 +61,7 @@ class _CommunitiesPageState extends State<CommunitiesPage> {
   Map<String, bool> _brandReplyMap = {};
   Map<String, bool> _brandSupportMap = {}; // destek talebi okunmamış
   Map<String, bool> _favoriteUnreadMap = {};
+  Map<String, int> _globalUnreadMap = {};
   Map<String, dynamic>? _firstUnreadSupportCommunity;
   String? _pinnedBrand;
   static const _pinnedBrandKey = 'flux_pinned_brand';
@@ -171,6 +172,7 @@ class _CommunitiesPageState extends State<CommunitiesPage> {
             _brandUnreadMap = {};
             _brandReplyMap = {};
             _favoriteUnreadMap = {};
+            _globalUnreadMap = {};
             _brandSupportMap = {};
             _firstUnreadSupportCommunity = null;
           });
@@ -189,6 +191,7 @@ class _CommunitiesPageState extends State<CommunitiesPage> {
             _brandUnreadMap = {};
             _brandReplyMap = {};
             _favoriteUnreadMap = {};
+            _globalUnreadMap = {};
             _brandSupportMap = {};
             _firstUnreadSupportCommunity = null;
           });
@@ -196,10 +199,11 @@ class _CommunitiesPageState extends State<CommunitiesPage> {
         return;
       }
 
+      final queryBrandNames = [...brandNames, 'Genel'];
       final communitiesRes = await supabase
           .from('communities')
           .select('id, brand, model, name, image_url, brand_logo_url, banner_url, topic')
-          .inFilter('brand', brandNames);
+          .inFilter('brand', queryBrandNames);
       final communities =
           List<Map<String, dynamic>>.from(communitiesRes as List);
       final communityIds = communities
@@ -208,8 +212,8 @@ class _CommunitiesPageState extends State<CommunitiesPage> {
           .where((id) => id.isNotEmpty)
           .toList();
 
-      final unreadMap =
-          await CommunityUnreadService.instance.getUnreadMapForCommunityIds(
+      final unreadCountMap =
+          await CommunityUnreadService.instance.getUnreadCountMapForCommunityIds(
         communityIds,
       );
       final replyMap = await CommunityUnreadService.instance
@@ -222,6 +226,7 @@ class _CommunitiesPageState extends State<CommunitiesPage> {
       final byBrand = <String, bool>{for (final n in brandNames) n: false};
       final byBrandReply = <String, bool>{for (final n in brandNames) n: false};
       final byFavStr = <String, bool>{};
+      final byGlobal = <String, int>{};
       final byBrandSupport = <String, bool>{
         for (final n in brandNames) n: false
       };
@@ -233,10 +238,13 @@ class _CommunitiesPageState extends State<CommunitiesPage> {
         final model = c['model']?.toString().trim();
         if (id == null || id.isEmpty || brand == null || brand.isEmpty)
           continue;
-        if (unreadMap[id] == true) {
+        if ((unreadCountMap[id] ?? 0) > 0) {
           byBrand[brand] = true;
           if (model != null && model.isNotEmpty) {
             byFavStr['${brand}_$model'] = true;
+          }
+          if (brand == 'Genel' && model != null) {
+            byGlobal[model] = unreadCountMap[id] ?? 0;
           }
         }
         if (replyMap[id] == true) byBrandReply[brand] = true;
@@ -251,6 +259,7 @@ class _CommunitiesPageState extends State<CommunitiesPage> {
           _brandReplyMap = byBrandReply;
           _brandSupportMap = byBrandSupport;
           _favoriteUnreadMap = byFavStr;
+          _globalUnreadMap = byGlobal;
           _firstUnreadSupportCommunity = firstSupportComm;
         });
       }
@@ -261,6 +270,7 @@ class _CommunitiesPageState extends State<CommunitiesPage> {
           _brandUnreadMap = {};
           _brandReplyMap = {};
           _favoriteUnreadMap = {};
+          _globalUnreadMap = {};
           _brandSupportMap = {};
           _firstUnreadSupportCommunity = null;
         });
@@ -415,6 +425,7 @@ class _CommunitiesPageState extends State<CommunitiesPage> {
                       brandReplyMap: _brandReplyMap,
                       brandSupportMap: _brandSupportMap,
                       favoriteUnreadMap: _favoriteUnreadMap,
+                      globalUnreadMap: _globalUnreadMap,
                       topPadding: topPadding + (_firstUnreadSupportCommunity != null ? 72 : 0),
                     ),
                     if (_firstUnreadSupportCommunity != null)

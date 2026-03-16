@@ -11,6 +11,9 @@ import '../features/feed/comments_sheet.dart';
 import '../features/communities/community_chat_page.dart';
 
 class NotificationService {
+  NotificationService._();
+  static final NotificationService instance = NotificationService._();
+
   /// Bildirime tıklanınca belirli bir tab'a geçmek için sinyal.
   /// MainScaffold bu ValueNotifier'ı dinler.
   static final pendingTabIndex = ValueNotifier<int?>(null);
@@ -40,18 +43,14 @@ class NotificationService {
         // Get FCM Token
         final String? token = await _firebaseMessaging.getToken();
         if (token != null) {
-          debugPrint('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-          debugPrint('🔑 MY FCM TOKEN: $token');
-          debugPrint('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-
           // Save token to Supabase database
-          await _saveTokenToDatabase(token);
+          await updateToken(token);
         }
 
         // Listen for token refresh
         _firebaseMessaging.onTokenRefresh.listen((newToken) async {
           debugPrint('🔄 FCM Token refreshed: $newToken');
-          await _saveTokenToDatabase(newToken);
+          await updateToken(newToken);
         });
 
         // Setup foreground message handler
@@ -261,6 +260,7 @@ class NotificationService {
 
         // ── Destek talebi ──────────────────────────────────────
         case 'support_new_ticket':
+        case 'support_new_comment':
           final stCommunityId = data['community_id'] as String?;
           if (stCommunityId != null && stCommunityId.isNotEmpty) {
             debugPrint('  → Opening community Destek (tab 2) for $stCommunityId');
@@ -268,6 +268,19 @@ class NotificationService {
               nav: nav,
               communityId: stCommunityId,
               initialTab: 2,
+            );
+          }
+          break;
+
+        // ── Popüler Tartışma ────────────────────────────────────
+        case 'popular_discussion_changed':
+          final popCommunityId = data['community_id'] as String?;
+          if (popCommunityId != null && popCommunityId.isNotEmpty) {
+            debugPrint('  → Opening popular discussion for $popCommunityId');
+            _navigateToCommunity(
+              nav: nav,
+              communityId: popCommunityId,
+              initialTab: 0, // Genelde genel tab'dadır
             );
           }
           break;
@@ -342,8 +355,8 @@ class NotificationService {
     }
   }
 
-  /// Save FCM token to Supabase
-  Future<void> _saveTokenToDatabase(String token) async {
+  /// Save FCM token to Supabase (Renamed to updateToken and made public)
+  Future<void> updateToken([String? token]) async {
     try {
       final userId = Supabase.instance.client.auth.currentUser?.id;
       if (userId == null) {
@@ -351,25 +364,28 @@ class NotificationService {
         return;
       }
 
+      final fcmToken = token ?? await _firebaseMessaging.getToken();
+      if (fcmToken == null) {
+        debugPrint('⚠️ Cannot update FCM token: token is null');
+        return;
+      }
+
       final platform = switch (defaultTargetPlatform) {
         TargetPlatform.iOS => 'ios',
         TargetPlatform.android => 'android',
-        TargetPlatform.macOS => 'macos',
-        TargetPlatform.windows => 'windows',
-        TargetPlatform.linux => 'linux',
-        _ => 'unknown',
+        _ => 'other',
       };
 
       await Supabase.instance.client.from('user_fcm_tokens').upsert({
         'user_id': userId,
-        'fcm_token': token,
+        'fcm_token': fcmToken,
         'platform': platform,
         'updated_at': DateTime.now().toUtc().toIso8601String(),
       }, onConflict: 'user_id, fcm_token');
 
-      debugPrint('✅ FCM token saved to database');
+      debugPrint('✅ FCM token updated in database');
     } catch (e) {
-      debugPrint('❌ Error saving FCM token: $e');
+      debugPrint('❌ Error updating FCM token: $e');
     }
   }
 }

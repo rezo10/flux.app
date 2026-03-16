@@ -315,7 +315,7 @@ class _ChatInputBarState extends State<ChatInputBar>
                     borderRadius: BorderRadius.circular(18),
                     border: Border.all(
                       color: FluxColors.textSecondary.withOpacity(_hasText ? 0.38 : 0.3),
-                      width: 2,
+                      width: 0.8,
                     ),
                   ),
                   padding: const EdgeInsets.only(left: 12, right: 4, top: 2, bottom: 2),

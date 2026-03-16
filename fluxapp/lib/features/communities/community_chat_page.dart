@@ -4438,9 +4438,10 @@ class _HighlightedCommunityText extends StatelessWidget {
   Widget build(BuildContext context) {
     const baseStyle = TextStyle(
       color: Colors.white,
-      fontSize: 15,
+      fontSize: 15.5,
       fontWeight: FontWeight.w400,
-      height: 1.25,
+      height: 1.3,
+      letterSpacing: 0.1,
     );
 
     if (query.isEmpty) {
@@ -4596,7 +4597,7 @@ class _ChatBubble extends StatelessWidget {
                                     replyToProfileIdForQuote!)
                                 : Colors.white70,
                             fontSize: 13,
-                            fontWeight: FontWeight.w500,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ),
@@ -4677,8 +4678,9 @@ class _ChatBubble extends StatelessWidget {
               senderLabel,
               style: TextStyle(
                 color: accentColor,
-                fontSize: 13,
-                fontWeight: FontWeight.w500,
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                letterSpacing: 0.2,
               ),
             ),
           )

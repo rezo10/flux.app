@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 /// FLUX — "Silent Luxury" / Telegram-style dark mode
 /// Soft NAVY-dark background, white/grey text, mavi/teal aksanlar.
@@ -114,7 +115,7 @@ ThemeData buildFluxTheme() {
     scaffoldBackgroundColor: FluxColors.background,
     primaryColor: FluxColors.neonGreen, // royal blue
     platform: defaultTargetPlatform,
-    fontFamily: null,
+    fontFamily: GoogleFonts.inter().fontFamily,
     textTheme: const TextTheme(
       bodyMedium: TextStyle(
         fontWeight: FontWeight.w400,
@@ -143,7 +144,7 @@ ThemeData buildFluxTheme() {
       centerTitle: true,
       iconTheme: IconThemeData(color: FluxColors.textPrimary),
       titleTextStyle: TextStyle(
-        fontFamily: null,
+        fontFamily: GoogleFonts.inter().fontFamily,
         color: FluxColors.textPrimary,
         fontSize: 18,
         fontWeight: FontWeight.w600,
@@ -185,8 +186,8 @@ ThemeData buildFluxTheme() {
           width: 1,
         ),
       ),
-      contentTextStyle: const TextStyle(
-        fontFamily: null,
+      contentTextStyle: TextStyle(
+        fontFamily: GoogleFonts.inter().fontFamily,
         color: FluxColors.textPrimary,
         fontSize: 14,
         fontWeight: FontWeight.w500,

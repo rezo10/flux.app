@@ -30,6 +30,7 @@ class FloatingBrandsView extends StatefulWidget {
   final Map<String, bool> brandReplyMap;
   final Map<String, bool> brandSupportMap;
   final Map<String, bool> favoriteUnreadMap;
+  final Map<String, int> globalUnreadMap;
   final double topPadding;
 
   const FloatingBrandsView({
@@ -39,6 +40,7 @@ class FloatingBrandsView extends StatefulWidget {
     required this.brandReplyMap,
     required this.brandSupportMap,
     required this.favoriteUnreadMap,
+    required this.globalUnreadMap,
     required this.topPadding,
   });
 
@@ -294,6 +296,7 @@ class _FloatingBrandsViewState extends State<FloatingBrandsView>
                       title: 'Genel Sohbet',
                       infoText: 'Marka ve Model farketmeksizin her EV kullanıcısının yazıp okuyabileceği Genel Sohbet.',
                       onTap: () => _openGlobalChat('Genel Sohbet'),
+                      unreadCount: widget.globalUnreadMap['Genel Sohbet'] ?? 0,
                     ),
                     const SizedBox(height: 12),
                     _GlobalActionRow(
@@ -301,6 +304,7 @@ class _FloatingBrandsViewState extends State<FloatingBrandsView>
                       title: 'Popüler Tartışma',
                       infoText: 'Gündeme göre şekillenen genel bir kullanıcı sohbeti.',
                       onTap: () => _openGlobalChat('Popüler Tartışma'),
+                      unreadCount: widget.globalUnreadMap['Popüler Tartışma'] ?? 0,
                     ),
                   ],
                 ),
@@ -642,7 +646,7 @@ class _GlobalActionRow extends StatelessWidget {
   final VoidCallback onTap;
   final bool isFavoriteStyle;
   final String? infoText;
-  final bool hasUnread;
+  final int unreadCount;
 
   const _GlobalActionRow({
     required this.icon,
@@ -650,7 +654,7 @@ class _GlobalActionRow extends StatelessWidget {
     required this.onTap,
     this.isFavoriteStyle = false,
     this.infoText,
-    this.hasUnread = false,
+    this.unreadCount = 0,
   });
 
   @override
@@ -694,22 +698,9 @@ class _GlobalActionRow extends StatelessWidget {
                   ),
                 ),
               ),
-              if (hasUnread)
-                Container(
-                  width: 8,
-                  height: 8,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: isFavoriteStyle ? const Color(0xFF00E5FF) : const Color(0xFF25D366),
-                    boxShadow: [
-                      BoxShadow(
-                        color: (isFavoriteStyle ? const Color(0xFF00E5FF) : const Color(0xFF25D366)).withOpacity(0.6),
-                        blurRadius: 6,
-                      ),
-                    ],
-                  ),
-                ),
-              if (hasUnread) const SizedBox(width: 8),
+              if (unreadCount > 0)
+                _UnreadBadge(count: unreadCount, isFavorite: isFavoriteStyle),
+              if (unreadCount > 0) const SizedBox(width: 8),
               if (infoText != null)
                 GestureDetector(
                   onTap: () {
@@ -1070,6 +1061,36 @@ class _LoadingCommunityPageState extends State<_LoadingCommunityPage> {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _UnreadBadge extends StatelessWidget {
+  final int count;
+  final bool isFavorite;
+
+  const _UnreadBadge({required this.count, this.isFavorite = false});
+
+  @override
+  Widget build(BuildContext context) {
+    final label = count > 99 ? '99+' : '$count';
+    final mainColor = isFavorite ? const Color(0xFF00E5FF) : const Color(0xFF25D366);
+    
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+      decoration: BoxDecoration(
+        color: mainColor.withOpacity(0.15),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: mainColor.withOpacity(0.4), width: 1),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          color: mainColor,
+          fontSize: 11,
+          fontWeight: FontWeight.w700,
         ),
       ),
     );

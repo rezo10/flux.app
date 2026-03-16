@@ -68,8 +68,12 @@ class _MainScaffoldState extends State<MainScaffold>
       _refreshCommunityUnread(force: true);
       _refreshDmUnread(force: true);
       _listenToProfileAvatar();
+      // Auth değişince (login/register) token'ı veritabanında güncelle
+      NotificationService.instance.updateToken();
     });
     CommunityUnreadService.instance.hasAnyUnreadNotifier
+        .addListener(_onUnreadChanged);
+    CommunityUnreadService.instance.totalUnreadCountNotifier
         .addListener(_onUnreadChanged);
     SupportUnreadService.instance.hasAnyUnreadNotifier
         .addListener(_onUnreadChanged);
@@ -131,6 +135,8 @@ class _MainScaffoldState extends State<MainScaffold>
     _profileSubscription?.cancel();
     _unreadRefreshTimer?.cancel();
     CommunityUnreadService.instance.hasAnyUnreadNotifier
+        .removeListener(_onUnreadChanged);
+    CommunityUnreadService.instance.totalUnreadCountNotifier
         .removeListener(_onUnreadChanged);
     SupportUnreadService.instance.hasAnyUnreadNotifier
         .removeListener(_onUnreadChanged);
@@ -323,6 +329,7 @@ class _MainScaffoldState extends State<MainScaffold>
         child: _AnimatedTabBar(
           currentIndex: _currentIndex,
           hasCommunityUnread: hasCommunityUnread,
+          communityUnreadCount: CommunityUnreadService.instance.totalUnreadCount,
           hasSupportUnread: hasSupportUnread,
           avatarUrl: _currentUserAvatarUrl,
           onTap: (index) {
@@ -359,6 +366,7 @@ class _AnimatedTabBar extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onTap;
   final bool hasCommunityUnread;
+  final int communityUnreadCount;
   final bool hasSupportUnread;
   final String? avatarUrl;
 
@@ -372,6 +380,7 @@ class _AnimatedTabBar extends StatelessWidget {
     required this.currentIndex,
     required this.onTap,
     required this.hasCommunityUnread,
+    required this.communityUnreadCount,
     required this.hasSupportUnread,
     this.avatarUrl,
   });
@@ -399,6 +408,7 @@ class _AnimatedTabBar extends StatelessWidget {
         inactiveIcon: CupertinoIcons.chat_bubble_2,
         activeIcon: CupertinoIcons.chat_bubble_2_fill,
         hasBadge: hasCommunityUnread || hasSupportUnread,
+        unreadCount: communityUnreadCount,
         badgeColors: hasSupportUnread
             ? const [Color(0xFFFFB75E), Color(0xFFED8F03)]
             : const [Color(0xFF5EE6FF), Color(0xFF00B2FF)],
@@ -468,17 +478,19 @@ class _TabItem {
   final String label;
   final IconData inactiveIcon;
   final IconData activeIcon;
+  final String? avatarUrl;
   final bool hasBadge;
   final List<Color>? badgeColors;
-  final String? avatarUrl;
+  final int unreadCount;
 
   const _TabItem({
     required this.label,
     required this.inactiveIcon,
     required this.activeIcon,
+    this.avatarUrl,
     this.hasBadge = false,
     this.badgeColors,
-    this.avatarUrl,
+    this.unreadCount = 0,
   });
 }
 
@@ -549,27 +561,56 @@ class _TabCell extends StatelessWidget {
               ),
               if (item.hasBadge && item.badgeColors != null)
                 Positioned(
-                  right: -4,
-                  top: -3,
-                  child: Container(
-                    width: 7,
-                    height: 7,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: LinearGradient(
-                        colors: item.badgeColors!,
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: item.badgeColors![0].withOpacity(0.7),
-                          blurRadius: 5,
-                          spreadRadius: 0.5,
+                  right: item.unreadCount > 0 ? -10 : -4,
+                  top: item.unreadCount > 0 ? -8 : -3,
+                  child: item.unreadCount > 0
+                      ? Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(10),
+                            gradient: LinearGradient(
+                              colors: item.badgeColors!,
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: item.badgeColors![0].withOpacity(0.5),
+                                blurRadius: 8,
+                                spreadRadius: 1,
+                              ),
+                            ],
+                          ),
+                          constraints: const BoxConstraints(minWidth: 16),
+                          child: Text(
+                            item.unreadCount > 99 ? '99+' : '${item.unreadCount}',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 9,
+                              fontWeight: FontWeight.w800,
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                        )
+                      : Container(
+                          width: 7,
+                          height: 7,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            gradient: LinearGradient(
+                              colors: item.badgeColors!,
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: item.badgeColors![0].withOpacity(0.7),
+                                blurRadius: 5,
+                                spreadRadius: 0.5,
+                              ),
+                            ],
+                          ),
                         ),
-                      ],
-                    ),
-                  ),
                 ),
             ],
           ),
