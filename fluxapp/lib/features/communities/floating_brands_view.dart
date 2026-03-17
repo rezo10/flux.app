@@ -478,10 +478,8 @@ class _FloatingBubble extends StatelessWidget {
 }
 
 // ─── Pill / badge shape ────────────────────────────────────────────────────────
-<<<<<<< HEAD
 
-=======
->>>>>>> a13210a (Polish chat UI and reactions)
+
 class _BubblePill extends StatelessWidget {
   final String label;
   final Color color;
