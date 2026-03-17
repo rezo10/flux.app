@@ -207,10 +207,7 @@ class _ConversationsPageState extends State<ConversationsPage> {
             fontSize: 18,
           ),
         ),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
+        leading: const FluxPillBackButton(),
       ),
       body: FluxBackground(
         child: Padding(
@@ -534,6 +531,8 @@ class _ConversationsPageState extends State<ConversationsPage> {
                                           builder: (_) => DirectChatPage(
                                             roomId: item.roomId,
                                             otherUserId: item.otherUserId,
+                                            initialOtherDisplayName:
+                                                item.otherDisplayName,
                                           ),
                                         ),
                                       );

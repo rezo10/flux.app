@@ -1,9 +1,11 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:ui';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../supabase_client.dart';
@@ -18,6 +20,8 @@ import 'community_chat_page.dart';
 
 /// Returns a community row for (brand, model). Creates one if it doesn't exist.
 /// Tüm modeller için dinamik: Genel, Teknik, Destek sekmeleri her modelde çalışır.
+/// İkinci ve sonraki girişlerde Supabase'e gitmeden hızlı açmak için
+/// SharedPreferences üzerinde küçük bir cache kullanır.
 Future<Map<String, dynamic>?> getOrCreateCommunity({
   required String brandName,
   required String modelName,
@@ -28,6 +32,21 @@ Future<Map<String, dynamic>?> getOrCreateCommunity({
     final modelTrim = modelName.trim();
     if (brandTrim.isEmpty || modelTrim.isEmpty) return null;
 
+    // 1) Hızlı yol: cache'de varsa direkt dön (anında navigation).
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final cacheKey = 'community_cache_v1::$brandTrim::$modelTrim';
+      final cachedJson = prefs.getString(cacheKey);
+      if (cachedJson != null) {
+        final decoded =
+            jsonDecode(cachedJson) as Map<String, dynamic>; // may throw
+        return Map<String, dynamic>.from(decoded);
+      }
+    } catch (_) {
+      // Cache okunamazsa sessizce DB yoluna devam et.
+    }
+
+    // 2) DB'de var mı diye bak.
     final existing = await supabase
         .from('communities')
         .select()
@@ -48,9 +67,14 @@ Future<Map<String, dynamic>?> getOrCreateCommunity({
             .select()
             .maybeSingle();
         if (updated != null) {
-          return Map<String, dynamic>.from(updated as Map);
+          final updatedMap = Map<String, dynamic>.from(updated as Map);
+          // Cache'i güncelle.
+          _cacheCommunity(brandTrim, modelTrim, updatedMap);
+          return updatedMap;
         }
       }
+      // Cache'i tazele ve dön.
+      _cacheCommunity(brandTrim, modelTrim, existingMap);
       return existingMap;
     }
     final name = '$brandTrim $modelTrim Topluluğu';
@@ -65,10 +89,26 @@ Future<Map<String, dynamic>?> getOrCreateCommunity({
         })
         .select()
         .single();
-    return Map<String, dynamic>.from(inserted as Map);
+    final insertedMap = Map<String, dynamic>.from(inserted as Map);
+    _cacheCommunity(brandTrim, modelTrim, insertedMap);
+    return insertedMap;
   } catch (e) {
     debugPrint('getOrCreateCommunity error: $e');
     return null;
+  }
+}
+
+Future<void> _cacheCommunity(
+  String brand,
+  String model,
+  Map<String, dynamic> community,
+) async {
+  try {
+    final prefs = await SharedPreferences.getInstance();
+    final cacheKey = 'community_cache_v1::$brand::$model';
+    await prefs.setString(cacheKey, jsonEncode(community));
+  } catch (_) {
+    // Cache yazımı kritik değil; hata olursa yok say.
   }
 }
 
@@ -148,15 +188,11 @@ class _BrandModelsPageState extends State<BrandModelsPage> {
   Future<void> _openChat(Map<String, dynamic> model) async {
     final modelName = model['name']?.toString() ?? '';
     if (modelName.isEmpty) return;
-    // Anında yükleme ekranı aç; getOrCreateCommunity arka planda tamamlansın
-    final community = await Navigator.of(context).push<Map<String, dynamic>>(
-      MaterialPageRoute(
-        builder: (_) => _LoadingCommunityPage(
-          brandName: _brandName,
-          modelName: modelName,
-          imageUrl: model['image_url']?.toString(),
-        ),
-      ),
+    // Eski ara yükleme ekranını kaldırdık; topluluğu sessizce oluştur ve doğrudan sohbete gir.
+    final community = await getOrCreateCommunity(
+      brandName: _brandName,
+      modelName: modelName,
+      imageUrl: model['image_url']?.toString(),
     );
     if (!mounted) return;
     if (community != null) {
@@ -268,11 +304,7 @@ class _BrandModelsPageState extends State<BrandModelsPage> {
         elevation: 0,
         scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded),
-          onPressed: () => Navigator.of(context).pop(),
-          color: FluxColors.textPrimary,
-        ),
+        leading: const FluxPillBackButton(),
         title: const Text(
           'Gruplar',
           style: TextStyle(
@@ -356,68 +388,6 @@ class _BrandModelsPageState extends State<BrandModelsPage> {
               },
             );
           },
-        ),
-      ),
-    );
-  }
-}
-
-/// Tıklanınca anında açılır; getOrCreateCommunity bitince pop(community) ile döner.
-class _LoadingCommunityPage extends StatefulWidget {
-  final String brandName;
-  final String modelName;
-  final String? imageUrl;
-
-  const _LoadingCommunityPage({
-    required this.brandName,
-    required this.modelName,
-    this.imageUrl,
-  });
-
-  @override
-  State<_LoadingCommunityPage> createState() => _LoadingCommunityPageState();
-}
-
-class _LoadingCommunityPageState extends State<_LoadingCommunityPage> {
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _load());
-  }
-
-  Future<void> _load() async {
-    final community = await getOrCreateCommunity(
-      brandName: widget.brandName,
-      modelName: widget.modelName,
-      imageUrl: widget.imageUrl,
-    );
-    if (!mounted) return;
-    Navigator.of(context).pop(community);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      body: FluxBackground(
-        child: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              CircularProgressIndicator(
-                color: FluxColors.primaryAction,
-                strokeWidth: 2,
-              ),
-              const SizedBox(height: 16),
-              Text(
-                'Gruba katılıyorsunuz...',
-                style: TextStyle(
-                  color: FluxColors.textSecondary,
-                  fontSize: 14,
-                ),
-              ),
-            ],
-          ),
         ),
       ),
     );

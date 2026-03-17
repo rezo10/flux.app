@@ -31,11 +31,14 @@ import '../../widgets/ugc_report_dialog.dart';
 class DirectChatPage extends StatefulWidget {
   final String roomId;
   final String otherUserId;
+  /// Listede/profilde görünen hazır ad; profil yüklenene kadar kullanılır.
+  final String? initialOtherDisplayName;
 
   const DirectChatPage({
     super.key,
     required this.roomId,
     required this.otherUserId,
+    this.initialOtherDisplayName,
   });
 
   @override
@@ -77,6 +80,7 @@ class _DirectChatPageState extends State<DirectChatPage> {
   bool _isOnline = false;
   Timer? _typingTimer;
   DateTime? _lastTypingSentAt;
+  VoidCallback? _globalPresenceListener;
   bool _isSearching = false;
   String _searchQuery = '';
   List<int> _matchIndices = [];
@@ -96,7 +100,21 @@ class _DirectChatPageState extends State<DirectChatPage> {
     _setupMessagesStream();
     _setupReactionsRealtime();
     _setupPresenceAndTyping();
+    _setupGlobalOnlineIndicator();
     _scrollController.addListener(_onScrollForMarkAsRead);
+  }
+
+  void _setupGlobalOnlineIndicator() {
+    void apply() {
+      final isOnline =
+          PresenceService.instance.onlineUserIds.value.contains(widget.otherUserId);
+      if (mounted) setState(() => _isOnline = isOnline);
+    }
+
+    PresenceService.instance.init().catchError((_) {});
+    _globalPresenceListener = apply;
+    PresenceService.instance.onlineUserIds.addListener(apply);
+    apply();
   }
 
   void _onScrollForMarkAsRead() {
@@ -223,7 +241,7 @@ class _DirectChatPageState extends State<DirectChatPage> {
       ),
       callback: (payload) {
         if (payload.eventType == PostgresChangeEvent.insert) {
-          final profileId = payload.newRecord?['profile_id'] as String?;
+          final profileId = payload.newRecord['profile_id'] as String?;
           final currentUserId = supabase.auth.currentUser?.id;
           if (profileId != null && profileId != currentUserId) {
             _playMessageSound();
@@ -297,7 +315,59 @@ class _DirectChatPageState extends State<DirectChatPage> {
       for (final mid in map.keys) {
         map[mid]!.sort((a, b) => a.emoji.compareTo(b.emoji));
       }
-      if (mounted) setState(() => _reactionsByMessageId = map);
+      // Mevcut optimistic state'i baz al, sadece benim bırakmadığım emojiler için
+      // sunucu sayacıyla birleştir. Böylece kendi reaksiyonum hiç kaybolmaz.
+      final merged = <String, List<ReactionGroup>>{};
+      final allMessageIds = {
+        ..._reactionsByMessageId.keys,
+        ...map.keys,
+      };
+      for (final mid in allMessageIds) {
+        final localList = List<ReactionGroup>.from(
+          _reactionsByMessageId[mid] ?? const [],
+        );
+        final serverList = map[mid] ?? const <ReactionGroup>[];
+        final result = <ReactionGroup>[];
+
+        // Önce tüm local reaksiyonları taşı.
+        for (final local in localList) {
+          // Eğer ben bıraktıysam, sunucu ne derse desin aynen koru.
+          if (local.myReact) {
+            result.add(local);
+            continue;
+          }
+
+          // Benim bırakmadığım emojiler için sunucu ile birleştir.
+          final serverIdx =
+              serverList.indexWhere((r) => r.emoji == local.emoji);
+          if (serverIdx == -1) {
+            result.add(local);
+          } else {
+            final server = serverList[serverIdx];
+            result.add(ReactionGroup(
+              emoji: server.emoji,
+              count: server.count,
+              myReact: server.myReact,
+            ));
+          }
+        }
+
+        // Local'de olmayan ama sunucudan gelen emojileri de ekle.
+        for (final server in serverList) {
+          final anyEmoji =
+              result.any((r) => r.emoji == server.emoji);
+          if (!anyEmoji) {
+            result.add(server);
+          }
+        }
+
+        if (result.isNotEmpty) {
+          result.sort((a, b) => a.emoji.compareTo(b.emoji));
+          merged[mid] = result;
+        }
+      }
+
+      if (mounted) setState(() => _reactionsByMessageId = merged);
     } catch (_) {
       // Sessizce yut
     }
@@ -332,11 +402,12 @@ class _DirectChatPageState extends State<DirectChatPage> {
     final user = supabase.auth.currentUser?.id;
     if (user == null) return;
     HapticService.instance.lightImpact();
-    // Optimistic: UI'ı hemen güncelle
-    _applyOptimisticReaction(messageId, emoji);
-
-    // Mock veya local mesajlar için DB'ye istek atma — sadece UI'da göster
+    // Local/mock mesajlarda tepki vermek istemiyoruz; bu mesajlar henüz DB'de yok.
     if (messageId.startsWith('local_') || messageId.startsWith('mock-')) return;
+
+    // Optimistic: UI'ı hemen güncelle (gelip-gitme hissini azaltmak için sunucu
+    // cevabında tekrar oynamıyoruz).
+    _applyOptimisticReaction(messageId, emoji);
 
     try {
       final existing = await supabase
@@ -356,8 +427,7 @@ class _DirectChatPageState extends State<DirectChatPage> {
         });
       }
     } catch (e) {
-      // Revert optimistic update so UI matches server.
-      _applyOptimisticReaction(messageId, emoji);
+      // Hata durumunda optimistic güncellemeyi geri almıyoruz; sadece uyarı ver.
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Tepki güncellenemedi: $e')),
@@ -370,6 +440,10 @@ class _DirectChatPageState extends State<DirectChatPage> {
   void dispose() {
     _scrollController.removeListener(_onScrollForMarkAsRead);
     UserService.instance.blockedUserIds.removeListener(_onBlockedUsersChanged);
+    final listener = _globalPresenceListener;
+    if (listener != null) {
+      PresenceService.instance.onlineUserIds.removeListener(listener);
+    }
     _markAsRead();
     _reactionsChannel?.unsubscribe();
     if (_reactionsChannel != null) supabase.removeChannel(_reactionsChannel!);
@@ -447,23 +521,8 @@ class _DirectChatPageState extends State<DirectChatPage> {
     _presenceChannel = supabase
         .channel('presence:$roomKey', opts: const RealtimeChannelConfig(self: true))
       ..onPresenceSync((_, [__]) {
-        // Online if other user is present in the room.
-        final rawState = _presenceChannel!.presenceState();
-        bool online = false;
-        for (final state in rawState) {
-          for (final p in state.presences) {
-            if (p.payload['user_id'] == widget.otherUserId) {
-              online = true;
-              break;
-            }
-          }
-          if (online) break;
-        }
-        if (mounted) {
-          setState(() {
-            _isOnline = online;
-          });
-        }
+        // Room-level presence is kept for typing broadcast reliability.
+        // Online indicator is driven by global presence.
       })
       ..onBroadcast(
         event: 'typing',
@@ -532,6 +591,27 @@ class _DirectChatPageState extends State<DirectChatPage> {
                 const SizedBox(width: 10),
                 Text(
                   'Galeri',
+                  style: TextStyle(
+                    fontSize: 20.0,
+                    fontWeight: FontWeight.w400,
+                    color: CupertinoColors.systemBlue,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          CupertinoActionSheetAction(
+            onPressed: () {
+              Navigator.pop(ctx);
+              setState(() => _isSearching = true);
+            },
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(CupertinoIcons.search, size: 24.0, color: CupertinoColors.systemBlue),
+                const SizedBox(width: 10),
+                Text(
+                  'Sohbette Ara',
                   style: TextStyle(
                     fontSize: 20.0,
                     fontWeight: FontWeight.w400,
@@ -657,8 +737,9 @@ class _DirectChatPageState extends State<DirectChatPage> {
       }
       if (text.isNotEmpty) {
         final replyId = _replyMessage?.id;
+        final optimisticId = 'local_${DateTime.now().millisecondsSinceEpoch}';
         final fakeMsg = {
-          'id': 'local_${DateTime.now().millisecondsSinceEpoch}',
+          'id': optimisticId,
           'content': text,
           'profile_id': user.id,
           'created_at': DateTime.now().toUtc().toIso8601String(),
@@ -732,7 +813,14 @@ class _DirectChatPageState extends State<DirectChatPage> {
     );
   }
 
-  static const List<String> _reactionEmojis = ['❤️', '😂', '👍', '👎', '🔥', '🎉'];
+  // Emoji sıralaması: en solda her zaman 👍, kalp tamamen kaldırıldı.
+  static const List<String> _reactionEmojis = [
+    '\u{1F44D}', // 👍
+    '\u{1F602}', // 😂
+    '\u{1F44E}', // 👎
+    '\u{1F525}', // 🔥
+    '\u{1F389}', // 🎉
+  ];
 
   /// Yanıtlanan mesaja tıklanınca o mesajın olduğu yere kaydır.
   void _scrollToMessageId(String messageId, List<Map<String, dynamic>> messages) {
@@ -837,7 +925,12 @@ class _DirectChatPageState extends State<DirectChatPage> {
                           Navigator.of(ctx).pop();
                           _toggleReaction(message.id, e);
                         },
-                        child: Text(e, style: const TextStyle(fontSize: 28)),
+                        child: Text(
+                          e,
+                          style: const TextStyle(
+                            fontSize: 28,
+                          ),
+                        ),
                       ),
                     )
                     .toList(),
@@ -873,7 +966,12 @@ class _DirectChatPageState extends State<DirectChatPage> {
   }
 
   String get _otherUserName {
-    if (_otherUserProfile == null) return 'Kullanıcı';
+    if (_otherUserProfile == null) {
+      final initial =
+          FluxColors.sanitizeDisplayName(widget.initialOtherDisplayName?.trim());
+      if (initial != null && initial.isNotEmpty) return initial;
+      return 'Kullanıcı';
+    }
     final nickname = (_otherUserProfile!['nickname'] as String?)?.trim();
     final username = (_otherUserProfile!['username'] as String?)?.trim();
     final fullName = (_otherUserProfile!['full_name'] as String?)?.trim();
@@ -900,161 +998,163 @@ class _DirectChatPageState extends State<DirectChatPage> {
       extendBodyBehindAppBar: true,
       appBar: AppBar(
         flexibleSpace: ClipRect(
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 18.0, sigmaY: 18.0),
-            child: Container(color: Colors.transparent),
+          child: ShaderMask(
+            shaderCallback: (rect) {
+              return const LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Colors.black, Colors.transparent],
+                stops: [0.3, 1.0],
+              ).createShader(rect);
+            },
+            blendMode: BlendMode.dstIn,
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 18.0, sigmaY: 18.0),
+              child: Container(
+                color: Colors.black.withOpacity(0.12),
+              ),
+            ),
           ),
         ),
         backgroundColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
-        leading: IconButton(
-                    icon: Icon(_isSearching ? Icons.close_rounded : Icons.arrow_back_rounded),
-                    onPressed: () {
-                      if (_isSearching) {
-                        HapticService.instance.lightImpact();
-                        setState(() {
-                          _isSearching = false;
-                          _searchQuery = '';
-                          _matchIndices = [];
-                          _currentMatchIndex = 0;
-                          _searchController.clear();
-                        });
-                      } else {
-                        Navigator.of(context).pop();
-                      }
-                    },
+        centerTitle: true,
+        leading: FluxPillBackButton(
+          isClose: _isSearching,
+          onPressed: () {
+            if (_isSearching) {
+              HapticService.instance.lightImpact();
+              setState(() {
+                _isSearching = false;
+                _searchQuery = '';
+                _matchIndices = [];
+                _currentMatchIndex = 0;
+                _searchController.clear();
+              });
+            } else {
+              Navigator.of(context).pop();
+            }
+          },
+        ),
+        title: _isSearching
+            ? SizedBox(
+                height: 36,
+                child: TextField(
+                  controller: _searchController,
+                  autofocus: true,
+                  style: const TextStyle(
+                    color: FluxColors.textPrimary,
+                    fontSize: 16,
                   ),
-                  title: _isSearching
-                      ? SizedBox(
-                          height: 36,
-                          child: TextField(
-                            controller: _searchController,
-                            autofocus: true,
-                            style: const TextStyle(
-                              color: FluxColors.textPrimary,
-                              fontSize: 16,
-                            ),
-                            cursorColor: FluxColors.primaryAction,
-                            decoration: InputDecoration(
-                              hintText: 'Sohbette ara...',
-                              hintStyle: TextStyle(
-                                color: FluxColors.textSecondary.withOpacity(0.9),
-                                fontSize: 14,
-                              ),
-                              filled: true,
-                              fillColor: FluxColors.surface.withOpacity(0.95),
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(12),
-                                borderSide: BorderSide.none,
-                              ),
-                              isCollapsed: true,
-                              contentPadding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 8,
-                              ),
-                            ),
-                            onChanged: _runSearch,
-                          ),
-                        )
-                      : _profileLoading
-                          ? const SizedBox(
-                              width: 24,
-                              height: 24,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: FluxColors.primaryAction,
-                              ),
-                            )
-                          : Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                GestureDetector(
-                                  onTap: () {
-                                    Navigator.of(context).push(
-                                      MaterialPageRoute(
-                                        builder: (_) => ProfilePage(
-                                          targetUserId: widget.otherUserId,
+                  cursorColor: FluxColors.primaryAction,
+                  decoration: InputDecoration(
+                    hintText: 'Sohbette ara...',
+                    hintStyle: TextStyle(
+                      color: FluxColors.textSecondary.withOpacity(0.9),
+                      fontSize: 14,
+                    ),
+                    filled: true,
+                    fillColor: FluxColors.surface.withOpacity(0.95),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide.none,
+                    ),
+                    isCollapsed: true,
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
+                  ),
+                  onChanged: _runSearch,
+                ),
+              )
+            : Center(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(20),
+                  child: BackdropFilter(
+                    filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(0.04),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(
+                          color: Colors.white.withOpacity(0.12),
+                          width: 0.5,
+                        ),
+                      ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (_isOnline)
+                                Padding(
+                                  padding: const EdgeInsets.only(right: 7),
+                                  child: Container(
+                                    width: 7.5,
+                                    height: 7.5,
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFF22C55E),
+                                      shape: BoxShape.circle,
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: const Color(0xFF22C55E)
+                                              .withOpacity(0.4),
+                                          blurRadius: 6,
+                                          spreadRadius: 1,
                                         ),
-                                      ),
-                                    );
-                                  },
-                                  child: _otherUserAvatarUrl != null
-                                      ? CircleAvatar(
-                                          radius: 18,
-                                          backgroundColor: FluxColors.surfaceElevated,
-                                          backgroundImage: CachedNetworkImageProvider(_otherUserAvatarUrl!),
-                                        )
-                                      : FluxDefaultAvatar(
-                                          radius: 18,
-                                          accentColor: FluxColors.accentForUserId(
-                                            widget.otherUserId,
-                                          ),
-                                        ),
-                                ),
-                                const SizedBox(width: 10),
-                                Flexible(
-                                  child: ValueListenableBuilder<Set<String>>(
-                                    valueListenable: PresenceService.instance.onlineUserIds,
-                                    builder: (context, onlineIds, _) {
-                                      final isOnlineGlobal = onlineIds.contains(widget.otherUserId);
-                                      TextStyle statusStyle = const TextStyle(
-                                        fontSize: 12,
-                                        color: FluxColors.textSecondary,
-                                      );
-                                      String statusText;
-                                      if (_isTyping) {
-                                        statusText = 'Yazıyor...';
-                                        statusStyle = const TextStyle(
-                                          fontSize: 12,
-                                          color: Color(0xFF5EE6FF), // Cyan chat accent
-                                          fontWeight: FontWeight.w500,
-                                          fontStyle: FontStyle.italic,
-                                          letterSpacing: 0.3,
-                                        );
-                                      } else if (isOnlineGlobal) {
-                                        statusText = 'Çevrimiçi';
-                                        statusStyle = const TextStyle(
-                                          fontSize: 12,
-                                          color: Color(0xFF00E676), // Premium neon yeşili
-                                          fontWeight: FontWeight.w500,
-                                          letterSpacing: 0.3,
-                                        );
-                                      } else {
-                                        statusText = '';
-                                      }
-
-                                      return Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          Text(
-                                            _otherUserName,
-                                            style: const TextStyle(
-                                              fontSize: 18,
-                                              fontWeight: FontWeight.w500,
-                                              color: FluxColors.textPrimary,
-                                            ),
-                                            overflow: TextOverflow.ellipsis,
-                                          ),
-                                          const SizedBox(height: 2),
-                                          if (statusText.isNotEmpty)
-                                            Text(
-                                              statusText,
-                                              style: statusStyle,
-                                              overflow: TextOverflow.ellipsis,
-                                            ),
-                                        ],
-                                      );
-                                    },
+                                      ],
+                                    ),
                                   ),
                                 ),
-                              ],
+                              Text(
+                                _otherUserName,
+                                style: TextStyle(
+                                  fontSize: 15.5,
+                                  fontWeight: FontWeight.w800,
+                                  color: Colors.white.withOpacity(0.95),
+                                  letterSpacing: 0.2,
+                                  shadows: [
+                                    Shadow(
+                                      color: Colors.black.withOpacity(0.5),
+                                      blurRadius: 4,
+                                      offset: const Offset(0, 1),
+                                    ),
+                                  ],
+                                ),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ],
+                          ),
+                          if (_isTyping)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 1),
+                              child: Text(
+                                'yazıyor...',
+                                style: TextStyle(
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w500,
+                                  color: Colors.white.withOpacity(0.7),
+                                  letterSpacing: 0.3,
+                                ),
+                              ),
                             ),
-                  actions: [
-                    if (_isSearching)
-                      Padding(
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+        actions: [
+          if (_isSearching)
+            Padding(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 8,
                           vertical: 8,
@@ -1106,16 +1206,62 @@ class _DirectChatPageState extends State<DirectChatPage> {
                           ),
                         ),
                       )
-                    else
-                      IconButton(
-                        icon: const Icon(Icons.search_rounded),
-                        onPressed: () {
-                          setState(() {
-                            _isSearching = true;
-                          });
-                        },
+          else ...[
+            if (!_profileLoading)
+              Padding(
+                padding: const EdgeInsets.only(right: 12),
+                child: GestureDetector(
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => ProfilePage(
+                          targetUserId: widget.otherUserId,
+                        ),
                       ),
-                  ],
+                    );
+                  },
+                  child: Center(
+                    child: Container(
+                      width: 36,
+                      height: 36,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: Colors.white.withOpacity(0.15),
+                          width: 1,
+                        ),
+                      ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(18),
+                        child: _otherUserAvatarUrl != null
+                            ? CachedNetworkImage(
+                                imageUrl: _otherUserAvatarUrl!,
+                                fit: BoxFit.cover,
+                                placeholder: (_, __) => Container(
+                                  color: Colors.white.withOpacity(0.05),
+                                ),
+                                errorWidget: (_, __, ___) => Container(
+                                  color: Colors.white.withOpacity(0.05),
+                                  child: Icon(
+                                    Icons.person_rounded,
+                                    size: 20,
+                                    color: Colors.white.withOpacity(0.5),
+                                  ),
+                                ),
+                              )
+                            : FluxDefaultAvatar(
+                                radius: 18,
+                                accentColor: FluxColors.accentForUserId(
+                                  widget.otherUserId,
+                                ),
+                              ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ],
       ),
       body: GestureDetector(
         behavior: HitTestBehavior.translucent,
@@ -1149,13 +1295,14 @@ class _DirectChatPageState extends State<DirectChatPage> {
                       completeMessages.addAll(streamMessages);
                       
                       for (final optMsg in _optimisticMessages.reversed) {
-                         final exists = streamMessages.take(15).any((m) => 
-                             m['profile_id'] == optMsg['profile_id'] && 
-                             m['content'] == optMsg['content'] && 
-                             m['message_type'] == optMsg['message_type']);
-                         if (!exists) {
-                             completeMessages.insert(0, optMsg);
-                         }
+                        final exists = streamMessages.take(30).any((m) =>
+                            m['profile_id'] == optMsg['profile_id'] &&
+                            m['content'] == optMsg['content'] &&
+                            m['message_type'] == optMsg['message_type'] &&
+                            (m['reply_to_message_id'] == optMsg['reply_to_message_id']));
+                        if (!exists) {
+                          completeMessages.insert(0, optMsg);
+                        }
                       }
                       final messages = completeMessages;
                       _latestMessages = messages;
@@ -1602,7 +1749,8 @@ class _DirectChatPageState extends State<DirectChatPage> {
                       sending: _sendingImage,
                       hasImageDraft: _selectedImageBytes != null,
                       onChanged: _onInputChanged,
-                      premiumStyle: true,
+                      // Topluluk sohbetlerindeki bar ölçüleriyle aynı görünüm
+                      premiumStyle: false,
                     ),
                   ],
                 ),
@@ -2421,11 +2569,8 @@ class _DmChatBubble extends StatelessWidget {
                           children: [
                             Text(
                               r.emoji,
-                              style: TextStyle(
+                              style: const TextStyle(
                                 fontSize: 13,
-                                fontFamilyFallback: Theme.of(context).platform == TargetPlatform.iOS
-                                    ? ['Apple Color Emoji']
-                                    : ['Noto Color Emoji', 'Android Emoji'],
                               ),
                             ),
                             const SizedBox(width: 4),

@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -117,17 +119,9 @@ ThemeData buildFluxTheme() {
     platform: defaultTargetPlatform,
     fontFamily: GoogleFonts.inter().fontFamily,
     textTheme: const TextTheme(
-      bodyMedium: TextStyle(
-        fontWeight: FontWeight.w400,
-        fontSize: 14,
-      ),
-      bodySmall: TextStyle(
-        fontWeight: FontWeight.w400,
-        fontSize: 12,
-      ),
-      titleMedium: TextStyle(
-        fontWeight: FontWeight.w600,
-      ),
+      bodyMedium: TextStyle(fontWeight: FontWeight.w400, fontSize: 14),
+      bodySmall:  TextStyle(fontWeight: FontWeight.w400, fontSize: 12),
+      titleMedium: TextStyle(fontWeight: FontWeight.w600),
     ),
 
     colorScheme: const ColorScheme.dark(
@@ -198,6 +192,54 @@ ThemeData buildFluxTheme() {
       showCloseIcon: false,
     ),
   );
+}
+
+/// Frosted-glass pill geri butonu — tüm AppBar'larda tutarlı görünüm için.
+/// [isClose] true olunca ok yerine X ikonu gösterir.
+class FluxPillBackButton extends StatelessWidget {
+  final VoidCallback? onPressed;
+  final bool isClose;
+
+  const FluxPillBackButton({
+    super.key,
+    this.onPressed,
+    this.isClose = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final onTap = onPressed ?? () => Navigator.of(context).pop();
+    return Padding(
+      padding: const EdgeInsets.only(left: 12, top: 8, bottom: 8),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(999),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+          child: GestureDetector(
+            onTap: onTap,
+            child: Container(
+              height: 36,
+              width: 36,
+              decoration: BoxDecoration(
+                color: Colors.white.withOpacity(0.05),
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(
+                  color: Colors.white.withOpacity(0.28),
+                  width: 1.4,
+                ),
+              ),
+              alignment: Alignment.center,
+              child: Icon(
+                isClose ? Icons.close_rounded : Icons.arrow_back_ios_new_rounded,
+                size: 18,
+                color: Colors.white.withOpacity(0.96),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 ScaffoldFeatureController<SnackBar, SnackBarClosedReason> showFluxSnackBar(

@@ -273,12 +273,19 @@ class _FeedPageState extends State<FeedPage> {
 
   Future<void> _fetchFeed({bool isLoadMore = false, bool isRefresh = false}) async {
     if (isLoadMore) {
+      if (!mounted) return;
       setState(() { _isFetchingMore = true; });
     } else {
-      setState(() { _isLoading = true; _error = null; });
+      if (!mounted) return;
+      // Eğer elimizde zaten post varsa (cache'den gelmiş olabilir), 
+      // isLoading'i true yapıp ekranı temizlemeyelim. 
+      // Sadece sessizce arkada çekelim.
+      if (_posts.isEmpty) {
+        setState(() { _isLoading = true; _error = null; });
+      }
       if (isRefresh) {
         _hasMore = true;
-        _posts.clear();
+        // _posts.clear(); // Silmiyoruz! Twitter tipi cache için eski veriler kalsın.
       }
     }
 
@@ -1011,13 +1018,7 @@ class PostSearchDelegate extends SearchDelegate<void> {
 
   @override
   Widget buildLeading(BuildContext context) {
-    return IconButton(
-      icon: const Icon(Icons.arrow_back_rounded),
-      onPressed: () => close(context, null),
-      style: IconButton.styleFrom(
-        foregroundColor: FluxColors.textPrimary,
-      ),
-    );
+    return FluxPillBackButton(onPressed: () => close(context, null));
   }
 
   Widget _wrapWithBackground(Widget child) {

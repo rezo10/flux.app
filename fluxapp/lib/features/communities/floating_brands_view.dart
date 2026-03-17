@@ -129,13 +129,10 @@ class _FloatingBrandsViewState extends State<FloatingBrandsView>
 
   Future<void> _openGlobalChat(String title) async {
     HapticService.instance.selectionClick();
-    final community = await Navigator.of(context).push<Map<String, dynamic>>(
-      MaterialPageRoute(
-        builder: (_) => _LoadingCommunityPage(
-          brandName: 'Genel',
-          modelName: title,
-        ),
-      ),
+    final community = await getOrCreateCommunity(
+      brandName: 'Genel',
+      modelName: title,
+      imageUrl: null,
     );
     if (!mounted || community == null) return;
     await Navigator.of(context).push(
@@ -153,14 +150,10 @@ class _FloatingBrandsViewState extends State<FloatingBrandsView>
     
     if (modelName.isEmpty) return;
 
-    final community = await Navigator.of(context).push<Map<String, dynamic>>(
-      MaterialPageRoute(
-        builder: (_) => _LoadingCommunityPage(
-          brandName: brandName,
-          modelName: modelName,
-          imageUrl: imageUrl,
-        ),
-      ),
+    final community = await getOrCreateCommunity(
+      brandName: brandName,
+      modelName: modelName,
+      imageUrl: imageUrl,
     );
     if (!mounted || community == null) return;
     final enriched = Map<String, dynamic>.from(community)
@@ -227,30 +220,24 @@ class _FloatingBrandsViewState extends State<FloatingBrandsView>
     final imageUrl = model['image_url']?.toString();
     if (modelName.isEmpty || !mounted) return;
 
-    final community = await Navigator.of(context).push<Map<String, dynamic>>(
-      MaterialPageRoute(
-        builder: (_) => _LoadingCommunityPage(
-          brandName: brandName,
-          modelName: modelName,
-          imageUrl: imageUrl,
-        ),
-      ),
+    final community = await getOrCreateCommunity(
+      brandName: brandName,
+      modelName: modelName,
+      imageUrl: imageUrl,
+    );
+    if (!mounted || community == null) return;
+    final enriched = Map<String, dynamic>.from(community)
+      ..['brand_logo_url'] = _selectedBrand?['logo_url']?.toString();
+    await Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => CommunityChatPage(community: enriched)),
     );
     if (!mounted) return;
-    if (community != null) {
-      final enriched = Map<String, dynamic>.from(community)
-        ..['brand_logo_url'] = _selectedBrand?['logo_url']?.toString();
-      await Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => CommunityChatPage(community: enriched)),
+    final communityId = community['id']?.toString().trim();
+    if (communityId != null && communityId.isNotEmpty) {
+      await CommunityUnreadService.instance.markCommunityRead(
+        communityId: communityId,
+        seenMessageAt: DateTime.now().toUtc(),
       );
-      if (!mounted) return;
-      final communityId = community['id']?.toString().trim();
-      if (communityId != null && communityId.isNotEmpty) {
-        await CommunityUnreadService.instance.markCommunityRead(
-          communityId: communityId,
-          seenMessageAt: DateTime.now().toUtc(),
-        );
-      }
     }
   }
 
@@ -491,7 +478,10 @@ class _FloatingBubble extends StatelessWidget {
 }
 
 // ─── Pill / badge shape ────────────────────────────────────────────────────────
+<<<<<<< HEAD
 
+=======
+>>>>>>> a13210a (Polish chat UI and reactions)
 class _BubblePill extends StatelessWidget {
   final String label;
   final Color color;
@@ -1153,67 +1143,6 @@ class _ModelRow extends StatelessWidget {
               ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-}
-
-// ─── Loading community page (copied from brand_models_page) ───────────────────
-
-class _LoadingCommunityPage extends StatefulWidget {
-  final String brandName;
-  final String modelName;
-  final String? imageUrl;
-
-  const _LoadingCommunityPage({
-    required this.brandName,
-    required this.modelName,
-    this.imageUrl,
-  });
-
-  @override
-  State<_LoadingCommunityPage> createState() => _LoadingCommunityPageState();
-}
-
-class _LoadingCommunityPageState extends State<_LoadingCommunityPage> {
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _load());
-  }
-
-  Future<void> _load() async {
-    final community = await getOrCreateCommunity(
-      brandName: widget.brandName,
-      modelName: widget.modelName,
-      imageUrl: widget.imageUrl,
-    );
-    if (!mounted) return;
-    Navigator.of(context).pop(community);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFF0A1628),
-      body: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            CircularProgressIndicator(
-              color: FluxColors.primaryAction,
-              strokeWidth: 2,
-            ),
-            const SizedBox(height: 16),
-            Text(
-              'Gruba katılıyorsunuz…',
-              style: TextStyle(
-                color: FluxColors.textSecondary,
-                fontSize: 14,
-              ),
-            ),
-          ],
         ),
       ),
     );

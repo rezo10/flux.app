@@ -51,8 +51,8 @@ class PresenceService {
       for (final state in rawState) {
         for (final p in state.presences) {
           final payload = p.payload;
-          if (payload is Map && payload.containsKey('profile_id')) {
-             online.add(payload['profile_id'] as String);
+          if (payload.containsKey('profile_id')) {
+            online.add(payload['profile_id'] as String);
           }
         }
       }

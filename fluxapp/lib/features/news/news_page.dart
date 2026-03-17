@@ -332,22 +332,7 @@ class NewsDetailPage extends StatelessWidget {
                   SafeArea(
                     child: Padding(
                       padding: const EdgeInsets.all(12),
-                      child: Material(
-                        color: Colors.black.withOpacity(0.4),
-                        borderRadius: BorderRadius.circular(24),
-                        child: InkWell(
-                          onTap: () => Navigator.of(context).pop(),
-                          borderRadius: BorderRadius.circular(24),
-                          child: const Padding(
-                            padding: EdgeInsets.all(10),
-                            child: Icon(
-                              Icons.arrow_back_rounded,
-                              color: Colors.white,
-                              size: 24,
-                            ),
-                          ),
-                        ),
-                      ),
+                        child: FluxPillBackButton(onPressed: () => Navigator.of(context).pop()),
                     ),
                   ),
                 ],

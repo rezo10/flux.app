@@ -77,6 +77,11 @@ class NotificationService {
 
   void _setupForegroundMessageHandler() {
     FirebaseMessaging.onMessage.listen((message) {
+      // Kaç adet push olayı aldığımızı görmek için log ekleyelim.
+      debugPrint(
+        '⚡ onMessage: id=${message.messageId} data=${message.data}',
+      );
+
       _showLocalNotification(
         title: message.notification?.title ?? 'Yeni Bildirim',
         body: message.notification?.body ?? '',
@@ -119,8 +124,18 @@ class NotificationService {
         case 'new_message':
           final roomId = data['room_id'] ?? data['roomId'];
           final senderId = data['sender_id'] ?? data['senderId'];
+          final senderName = data['sender_name'] ?? data['senderName'];
           if (roomId != null && senderId != null) {
-            nav.push(MaterialPageRoute(builder: (_) => DirectChatPage(roomId: roomId, otherUserId: senderId)));
+            nav.push(
+              MaterialPageRoute(
+                builder: (_) => DirectChatPage(
+                  roomId: roomId,
+                  otherUserId: senderId,
+                  initialOtherDisplayName:
+                      senderName is String ? senderName : null,
+                ),
+              ),
+            );
           }
           break;
 

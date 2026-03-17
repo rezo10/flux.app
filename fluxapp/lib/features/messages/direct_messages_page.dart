@@ -14,10 +14,7 @@ class DirectMessagesPage extends StatelessWidget {
         backgroundColor: FluxColors.background,
         elevation: 0,
         title: const Text('Mesajlar'),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
+        leading: const FluxPillBackButton(),
       ),
       body: Center(
         child: Padding(

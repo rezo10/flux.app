@@ -276,6 +276,8 @@ class _PremiumNotificationBannerState
               builder: (_) => DirectChatPage(
                 roomId: roomId,
                 otherUserId: senderId,
+                    initialOtherDisplayName:
+                        notification.data['sender_name'] as String?,
               ),
             ),
           );

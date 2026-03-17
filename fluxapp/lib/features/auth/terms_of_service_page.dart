@@ -28,11 +28,7 @@ class TermsOfServicePage extends StatelessWidget {
                 ),
                 child: Row(
                   children: [
-                    IconButton(
-                      icon: const Icon(Icons.arrow_back_rounded),
-                      onPressed: () => Navigator.pop(context),
-                      color: FluxColors.textPrimary,
-                    ),
+                    FluxPillBackButton(onPressed: () => Navigator.pop(context)),
                     const SizedBox(width: 8),
                     const Expanded(
                       child: Text(

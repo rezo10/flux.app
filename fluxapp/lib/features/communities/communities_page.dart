@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:ui';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -68,16 +69,27 @@ class _CommunitiesPageState extends State<CommunitiesPage> {
   Map<String, dynamic>? _firstUnreadSupportCommunity;
   String? _pinnedBrand;
   static const _pinnedBrandKey = 'flux_pinned_brand';
+  static const _brandsCacheKey = 'flux_communities_brands_cache';
+  static const _unreadCacheKey = 'flux_communities_unread_cache';
 
   @override
   void initState() {
     super.initState();
     _loadPinnedBrand();
+    // Cache'i hemen yükleyip UI'ı besle, sonra Supabase'e git
+    _loadBrandsFromCache().then((_) {
+      _loadUnreadFromCache();
+      // Supabase'den çek ama snapshot.data'yı koru (FutureBuilder akıllı davranır)
+      setState(() {
+        _brandsFuture = _fetchBrands();
+      });
+    });
+    // İlk atama için (eğer cache boşsa veya yavaşsa)
     _brandsFuture = _fetchBrands();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       // Force refresh: badge update anında görünsün
       await CommunityUnreadService.instance.refreshHasAnyUnread(force: true);
-      _loadUnreadIndicators();
+      _loadUnreadIndicators(silent: true);
 
       CommunityUnreadService.instance.updateTrigger
           .addListener(_onUnreadTrigger);
@@ -126,9 +138,77 @@ class _CommunitiesPageState extends State<CommunitiesPage> {
   }
 
   Future<List<Map<String, dynamic>>> _fetchBrands() async {
-    final res = await supabase.from('brands').select('id, name, logo_url');
-    final list = (res as List<dynamic>).cast<Map<String, dynamic>>();
-    return _sortBrandsByTurkeySales(list);
+    try {
+      // WiFi/Mobil Veri geçişlerinde donmayı önlemek için timeout eklenebilir
+      final res = await supabase.from('brands').select('id, name, logo_url')
+          .timeout(const Duration(seconds: 15));
+      final list = (res as List<dynamic>).cast<Map<String, dynamic>>();
+      final sorted = _sortBrandsByTurkeySales(list);
+      _saveBrandsToCache(sorted);
+      return sorted;
+    } catch (e) {
+      debugPrint('Error fetching brands: $e');
+      // Hata durumunda cache'de ne varsa onu döndür (Twitter-like stable fallback)
+      final prefs = await SharedPreferences.getInstance();
+      final cached = prefs.getString(_brandsCacheKey);
+      if (cached != null) {
+        final decoded = jsonDecode(cached) as List;
+        return decoded.map((e) => Map<String, dynamic>.from(e)).toList();
+      }
+      rethrow;
+    }
+  }
+
+  Future<void> _loadBrandsFromCache() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final cachedString = prefs.getString(_brandsCacheKey);
+      if (cachedString != null) {
+        final decoded = jsonDecode(cachedString) as List;
+        final list = decoded.map((e) => Map<String, dynamic>.from(e)).toList();
+        if (mounted && list.isNotEmpty) {
+          setState(() {
+            _brandsFuture = Future.value(list);
+          });
+        }
+      }
+    } catch (_) {}
+  }
+
+  Future<void> _saveBrandsToCache(List<Map<String, dynamic>> brands) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_brandsCacheKey, jsonEncode(brands));
+    } catch (_) {}
+  }
+
+  Future<void> _loadUnreadFromCache() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final cached = prefs.getString(_unreadCacheKey);
+      if (cached != null) {
+        final data = jsonDecode(cached) as Map<String, dynamic>;
+        if (mounted) {
+          setState(() {
+            _brandUnreadMap = Map<String, bool>.from(data['brandUnread'] ?? {});
+            _brandReplyMap = Map<String, bool>.from(data['brandReply'] ?? {});
+            _brandSupportMap = Map<String, int>.from(data['brandSupport'] ?? {});
+          });
+        }
+      }
+    } catch (_) {}
+  }
+
+  Future<void> _saveUnreadToCache() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final data = {
+        'brandUnread': _brandUnreadMap,
+        'brandReply': _brandReplyMap,
+        'brandSupport': _brandSupportMap,
+      };
+      await prefs.setString(_unreadCacheKey, jsonEncode(data));
+    } catch (_) {}
   }
 
   List<Map<String, dynamic>> _sortBrandsByTurkeySales(
@@ -207,7 +287,7 @@ class _CommunitiesPageState extends State<CommunitiesPage> {
       final queryBrandNames = [...brandNames, 'Genel'];
       final communitiesRes = await supabase
           .from('communities')
-          .select('id, brand, model, name, image_url, brand_logo_url, banner_url, topic')
+          .select('id, brand, model, name, image_url, topic')
           .inFilter('brand', queryBrandNames);
       final communities =
           List<Map<String, dynamic>>.from(communitiesRes as List);
@@ -285,6 +365,7 @@ class _CommunitiesPageState extends State<CommunitiesPage> {
           _globalReplyMap = byGlobalReply;
           _firstUnreadSupportCommunity = firstSupportComm;
         });
+        _saveUnreadToCache();
       }
       await CommunityUnreadService.instance.refreshHasAnyUnread(force: true);
     } catch (_) {
@@ -912,8 +993,11 @@ class _LegendItem extends StatelessWidget {
     return Row(
       children: [
         SizedBox(
-          width: 80, // Fixed width for alignment
-          child: Align(alignment: Alignment.centerLeft, child: icon),
+          width: 88, // Biraz daha geniş; pill'ler kesilmeden hizalansın
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: icon,
+          ),
         ),
         const SizedBox(width: 16),
         Expanded(

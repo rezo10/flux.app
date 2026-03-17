@@ -75,7 +75,20 @@ class _CommunityChatPageState extends State<CommunityChatPage>
     final cid = _communityId;
     if (cid == null) return;
     final count = await SupportUnreadService.instance.getUnreadSupportCountForCommunity(cid);
-    if (mounted) setState(() => _supportUnreadCount = count);
+    if (mounted) {
+      setState(() => _supportUnreadCount = count);
+      if (count > 0 && !_hasShownSupportHint && !_isGlobalChat) {
+        _hasShownSupportHint = true;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            duration: Duration(seconds: 4),
+            content: Text(
+              'Sağdaki turuncu bildirim ikonuna dokunarak Destek sekmesindeki yeni talepleri görebilirsin.',
+            ),
+          ),
+        );
+      }
+    }
   }
 
   Future<void> _loadPopularTopic() async {
@@ -212,6 +225,7 @@ class _CommunityChatPageState extends State<CommunityChatPage>
   bool _supportAlertsEnabled = false;
   bool _supportAlertsLoading = false;
   int _supportUnreadCount = 0;
+  bool _hasShownSupportHint = false;
   static const String _supportAlertPrefPrefix = 'flux_support_alerts_v1';
 
   @override
@@ -245,16 +259,28 @@ class _CommunityChatPageState extends State<CommunityChatPage>
           surfaceTintColor: Colors.transparent,
           systemOverlayStyle: SystemUiOverlayStyle.light,
           flexibleSpace: ClipRect(
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 18.0, sigmaY: 18.0),
-              child: Container(
-                color: Colors.black.withOpacity(0.1), // Very subtle darkening for readability
+            child: ShaderMask(
+              shaderCallback: (rect) {
+                // Sadece blur yoğunluğu yukarı doğru artsın, renksiz kalsın.
+                return const LinearGradient(
+                  begin: Alignment.bottomCenter,
+                  end: Alignment.topCenter,
+                  colors: [
+                    Colors.transparent,
+                    Colors.black,
+                  ],
+                  stops: [0.0, 1.0],
+                ).createShader(rect);
+              },
+              blendMode: BlendMode.dstIn,
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 18.0, sigmaY: 18.0),
+                child: Container(color: Colors.transparent),
               ),
             ),
           ),
-          leading: IconButton(
-            icon: Icon(
-                _isSearching ? Icons.close_rounded : Icons.arrow_back_rounded),
+          leading: FluxPillBackButton(
+            isClose: _isSearching,
             onPressed: () {
               if (_isSearching) {
                 setState(() {
@@ -299,119 +325,70 @@ class _CommunityChatPageState extends State<CommunityChatPage>
                     },
                   ),
                 )
-              : Row(
-                  mainAxisSize: MainAxisSize.min,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    if (!_isGlobalChat) ...[
-                      const SizedBox(width: 10),
-                    ],
-                    Flexible(
-                      child: Text(
-                        _isGlobalChat ? _globalChatTitleWithEmoji : _displayTitle,
-                        style: const TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w500,
-                          color: Colors.white,
+              : Center(
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(999),
+                    child: BackdropFilter(
+                      filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 20,
+                          vertical: 8,
                         ),
-                        overflow: TextOverflow.ellipsis,
+                        decoration: BoxDecoration(
+                          color: Colors.white.withOpacity(0.06),
+                          borderRadius: BorderRadius.circular(999),
+                          border: Border.all(
+                            color: Colors.white.withOpacity(0.20),
+                            width: 1,
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              width: 8,
+                              height: 8,
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF3DFF7A),
+                                shape: BoxShape.circle,
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: const Color(0xFF3DFF7A)
+                                        .withOpacity(0.7),
+                                    blurRadius: 8,
+                                    spreadRadius: 0.5,
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Flexible(
+                              child: Text(
+                                _isGlobalChat
+                                    ? _globalChatTitleWithEmoji
+                                    : _displayTitle,
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w600,
+                                  color: Colors.white.withOpacity(0.97),
+                                  letterSpacing: 0.2,
+                                ),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                  ],
+                  ),
                 ),
           actions: [
-            Padding(
-              padding: const EdgeInsets.only(right: 8, top: 6, bottom: 6),
-              child: Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(20),
-                  onTap: () async {
-                    if (_tabController.index == 2) {
-                      await SupportUnreadService.instance.resetAllReadState();
-                    } else if (_communityId != null) {
-                      await CommunityUnreadService.instance.markCommunityRead(
-                        communityId: _communityId!,
-                        seenMessageAt: DateTime.now().toUtc(),
-                      );
-                    }
-                    if (mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Tümü okundu olarak işaretlendi.'),
-                          duration: Duration(seconds: 2),
-                        ),
-                      );
-                    }
-                  },
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(
-                        color: Colors.white.withOpacity(0.35),
-                        width: 1.5,
-                      ),
-                    ),
-                    child: const Icon(
-                      Icons.done_all_rounded,
-                      size: 19,
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            if (!_isGlobalChat && _tabController.index == 2)
+            if (_isSearching)
               Padding(
-                padding: const EdgeInsets.only(right: 12, top: 6, bottom: 6),
-                child: Material(
-                  color: Colors.transparent,
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(20),
-                    onTap: _supportAlertsLoading ? null : _toggleSupportAlert,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 8),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(
-                          color: _supportAlertsEnabled
-                              ? Colors.amber.withOpacity(0.95)
-                              : Colors.white.withOpacity(0.35),
-                          width: 1.5,
-                        ),
-                      ),
-                      child: _supportAlertsLoading
-                          ? const SizedBox(
-                              width: 18,
-                              height: 18,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                valueColor:
-                                    AlwaysStoppedAnimation<Color>(Colors.white),
-                              ),
-                            )
-                          : Icon(
-                              _supportAlertsEnabled
-                                  ? Icons.star_rounded
-                                  : Icons.star_border_rounded,
-                              size: 19,
-                              color: _supportAlertsEnabled
-                                  ? Colors.amber
-                                  : Colors.white,
-                            ),
-                    ),
-                  ),
-                ),
-              ),
-            if (_isGlobalChat || _tabController.index != 2)
-              if (_isSearching)
-                Padding(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                  child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 4),
                     decoration: BoxDecoration(
                       color: Colors.grey.withOpacity(0.3),
@@ -487,40 +464,44 @@ class _CommunityChatPageState extends State<CommunityChatPage>
               else
                 Padding(
                   padding: const EdgeInsets.only(right: 12, top: 6, bottom: 6),
-                  child: Material(
-                    color: Colors.transparent,
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(20),
-                      onTap: () {
-                        setState(() {
-                          if (_isSearching) {
-                            _isSearching = false;
-                            _searchController.clear();
-                            _genelKey.currentState?.clearSearch();
-                            _teknikKey.currentState?.clearSearch();
-                          } else {
-                            _isSearching = true;
-                          }
-                        });
-                      },
+                child: GestureDetector(
+                  onTap: () {
+                    setState(() {
+                      if (_isSearching) {
+                        _isSearching = false;
+                        _searchController.clear();
+                        _genelKey.currentState?.clearSearch();
+                        _teknikKey.currentState?.clearSearch();
+                      } else {
+                        _isSearching = true;
+                      }
+                    });
+                  },
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(999),
+                    child: BackdropFilter(
+                      filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
                       child: Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 8),
+                        height: 38,
+                        width: 38,
                         decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(20),
+                          borderRadius: BorderRadius.circular(999),
+                          color: Colors.white.withOpacity(0.05),
                           border: Border.all(
-                            color: Colors.white.withOpacity(0.35),
-                            width: 1.5,
+                            color: Colors.white.withOpacity(0.28),
+                            width: 1.4,
                           ),
                         ),
+                        alignment: Alignment.center,
                         child: const Icon(
                           Icons.search_rounded,
-                          size: 18,
+                          size: 19,
                           color: Colors.white,
                         ),
                       ),
                     ),
                   ),
+                ),
                 ),
           ],
         ),
@@ -585,56 +566,56 @@ class _CommunityChatPageState extends State<CommunityChatPage>
                             left: 0,
                             right: 0,
                             child: Container(
-                              height: 38,
-                              padding: const EdgeInsets.symmetric(horizontal: 16),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFF140C0C).withOpacity(0.95), // Koyu kırmızımsı siyah
-                                border: Border(
-                                  bottom: BorderSide(
-                                    color: const Color(0xFFFF4444).withOpacity(0.8), // Kırmızı şerit
-                                    width: 1.5,
+                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(999),
+                                child: BackdropFilter(
+                                  filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 14,
+                                      vertical: 8,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(999),
+                                      color: const Color(0xFFFF4444).withOpacity(0.14),
+                                      border: Border.all(
+                                        color: const Color(0xFFFF4444).withOpacity(0.65),
+                                        width: 1.2,
+                                      ),
+                                    ),
+                                    child: Row(
+                                      crossAxisAlignment: CrossAxisAlignment.center,
+                                      children: [
+                                        const Text(
+                                          'Konu:',
+                                          style: TextStyle(
+                                            color: Color(0xFFFFD7D7),
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.w700,
+                                            letterSpacing: 0.3,
+                                            height: 1.1,
+                                          ),
+                                        ),
+                                        const SizedBox(width: 8),
+                                        Expanded(
+                                          child: Text(
+                                            _popularTopic ?? 'Gündem yükleniyor...',
+                                            style: const TextStyle(
+                                              color: Colors.white,
+                                              fontSize: 13.5,
+                                              fontWeight: FontWeight.w500,
+                                              letterSpacing: 0.2,
+                                              height: 1.1,
+                                            ),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                 ),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: const Color(0xFFFF4444).withOpacity(0.15),
-                                    blurRadius: 10,
-                                    offset: const Offset(0, 2),
-                                  )
-                                ],
-                              ),
-                              child: Row(
-                                children: [
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                    decoration: BoxDecoration(
-                                      color: const Color(0xFFFF4444).withOpacity(0.2),
-                                      borderRadius: BorderRadius.circular(4),
-                                    ),
-                                    child: const Text(
-                                      'Konu:',
-                                      style: TextStyle(
-                                        color: Color(0xFFFF4444),
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.w700,
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Expanded(
-                                    child: Text(
-                                      _popularTopic ?? 'Gündem yükleniyor...',
-                                      style: const TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 13.5,
-                                        fontWeight: FontWeight.w500,
-                                        letterSpacing: 0.2,
-                                      ),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ),
-                                ],
                               ),
                             ),
                           ),
@@ -2867,17 +2848,18 @@ class _ChannelChatState extends State<_ChannelChat>
   Timer? _typingThrottleTimer;
   Timer? _typingCleanupTimer;
 
+  // Emoji sıralaması: en solda her zaman 👍, kalp tamamen kaldırıldı.
   static const List<String> _reactionEmojis = [
-    '❤️',
-    '😂',
     '👍',
+    '😂',
     '👎',
     '🔥',
-    '🎉'
+    '🎉',
   ];
 
   @override
   void initState() {
+    super.initState();
     _loadLastSeenAnchor();
     _loadMyProfile(); // Kendi profilimizi cache'le
     UserService.instance.blockedUserIds.addListener(_onBlockedUsersChanged);
@@ -3030,8 +3012,8 @@ class _ChannelChatState extends State<_ChannelChat>
           callback: (payload) {
             if (payload.eventType == PostgresChangeEvent.insert) {
               final newRecord = payload.newRecord;
-              final category = newRecord?['category'] as String?;
-              final profileId = newRecord?['profile_id'] as String?;
+              final category = newRecord['category'] as String?;
+              final profileId = newRecord['profile_id'] as String?;
               final currentUserId = supabase.auth.currentUser?.id;
               if (category == widget.category &&
                   profileId != null &&
@@ -3243,6 +3225,8 @@ class _ChannelChatState extends State<_ChannelChat>
     if (realIds.isEmpty) return;
     final user = supabase.auth.currentUser?.id;
     try {
+      final previous =
+          Map<String, List<_ReactionGroup>>.from(_reactionsByMessageId);
       final res = await supabase
           .from('message_reactions')
           .select('message_id, profile_id, emoji')
@@ -3274,7 +3258,60 @@ class _ChannelChatState extends State<_ChannelChat>
       for (final mid in map.keys) {
         map[mid]!.sort((a, b) => a.emoji.compareTo(b.emoji));
       }
-      if (mounted) setState(() => _reactionsByMessageId = map);
+
+      // Mevcut optimistic state'i baz al, sadece benim bırakmadığım emojiler için
+      // sunucu sayacıyla birleştir. Böylece kendi reaksiyonum hiç kaybolmaz.
+      final merged = <String, List<_ReactionGroup>>{};
+      final allMessageIds = {
+        ..._reactionsByMessageId.keys,
+        ...map.keys,
+      };
+      for (final mid in allMessageIds) {
+        final localList = List<_ReactionGroup>.from(
+          _reactionsByMessageId[mid] ?? const [],
+        );
+        final serverList = map[mid] ?? const <_ReactionGroup>[];
+        final result = <_ReactionGroup>[];
+
+        // Önce tüm local reaksiyonları taşı.
+        for (final local in localList) {
+          // Eğer ben bıraktıysam, sunucu ne derse desin aynen koru.
+          if (local.myReact) {
+            result.add(local);
+            continue;
+          }
+
+          // Benim bırakmadığım emojiler için sunucu ile birleştir.
+          final serverIdx =
+              serverList.indexWhere((r) => r.emoji == local.emoji);
+          if (serverIdx == -1) {
+            result.add(local);
+          } else {
+            final server = serverList[serverIdx];
+            result.add(_ReactionGroup(
+              emoji: server.emoji,
+              count: server.count,
+              myReact: server.myReact,
+            ));
+          }
+        }
+
+        // Local'de olmayan ama sunucudan gelen emojileri de ekle.
+        for (final server in serverList) {
+          final anyEmoji =
+              result.any((r) => r.emoji == server.emoji);
+          if (!anyEmoji) {
+            result.add(server);
+          }
+        }
+
+        if (result.isNotEmpty) {
+          result.sort((a, b) => a.emoji.compareTo(b.emoji));
+          merged[mid] = result;
+        }
+      }
+
+      if (mounted) setState(() => _reactionsByMessageId = merged);
     } catch (_) {}
   }
 
@@ -3311,11 +3348,12 @@ class _ChannelChatState extends State<_ChannelChat>
     final user = supabase.auth.currentUser?.id;
     if (user == null) return;
     HapticFeedback.lightImpact();
-    // Optimistic: UI'ı hemen güncelle
-    _applyOptimisticReaction(messageId, emoji);
-
-    // Mock veya local mesajlar için DB'ye istek atma — sadece UI'da göster
+    // Local/mock mesajlarda tepki vermek istemiyoruz; bu mesajlar henüz DB'de yok.
     if (messageId.startsWith('local_') || messageId.startsWith('mock-')) return;
+
+    // Optimistic: UI'ı hemen güncelle (gelip-gitme hissini azaltmak için sunucu
+    // cevabında tekrar oynamıyoruz).
+    _applyOptimisticReaction(messageId, emoji);
 
     try {
       final existing = await supabase
@@ -3340,8 +3378,7 @@ class _ChannelChatState extends State<_ChannelChat>
         });
       }
     } catch (e) {
-      // Revert optimistic update so UI matches server.
-      _applyOptimisticReaction(messageId, emoji);
+      // Hata durumunda optimistic güncellemeyi geri almıyoruz; sadece uyarı ver.
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Tepki güncellenemedi: $e')),
@@ -3745,14 +3782,12 @@ class _ChannelChatState extends State<_ChannelChat>
                           Navigator.of(ctx).pop();
                           _toggleReaction(message.id, e);
                         },
-                        child: Text(e,
-                            style: TextStyle(
-                              fontSize: 28,
-                              fontFamilyFallback:
-                                  Theme.of(ctx).platform == TargetPlatform.iOS
-                                      ? ['Apple Color Emoji']
-                                      : ['Noto Color Emoji', 'Android Emoji'],
-                            )),
+                        child: Text(
+                          e,
+                          style: const TextStyle(
+                            fontSize: 28,
+                          ),
+                        ),
                       ),
                     )
                     .toList(),
@@ -4759,13 +4794,8 @@ class _ChatBubble extends StatelessWidget {
                           children: [
                             Text(
                               r.emoji,
-                              style: TextStyle(
+                              style: const TextStyle(
                                 fontSize: 13,
-                                fontFamilyFallback:
-                                    Theme.of(context).platform ==
-                                            TargetPlatform.iOS
-                                        ? ['Apple Color Emoji']
-                                        : ['Noto Color Emoji', 'Android Emoji'],
                               ),
                             ),
                             const SizedBox(width: 4),
@@ -5122,6 +5152,7 @@ class _CompactVerticalTabBar extends StatelessWidget {
   final int supportUnreadCount;
 
   const _CompactVerticalTabBar({
+    super.key,
     required this.controller,
     this.supportUnreadCount = 0,
   });

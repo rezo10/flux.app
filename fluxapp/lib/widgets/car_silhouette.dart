@@ -81,7 +81,6 @@ class _CarPainter extends CustomPainter {
         _buildHatchback(bodyPath, detailsPath);
         break;
       case CarStyle.suv:
-      default:
         _buildSuv(bodyPath, detailsPath);
         break;
     }

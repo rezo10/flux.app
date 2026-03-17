@@ -124,10 +124,7 @@ class _VehicleSelectorSheetState extends State<VehicleSelectorSheet> {
             child: Row(
               children: [
                 if (_step == 1)
-                  IconButton(
-                    icon: const Icon(Icons.arrow_back_rounded, color: FluxColors.textPrimary),
-                    onPressed: _backToBrands,
-                  ),
+                  FluxPillBackButton(onPressed: _backToBrands),
                 Expanded(
                   child: Text(
                     _step == 0 ? 'Marka Seçin' : '${_selectedBrand?['name']} Modeli',

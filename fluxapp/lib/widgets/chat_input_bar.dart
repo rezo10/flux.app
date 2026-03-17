@@ -116,7 +116,8 @@ class _ChatInputBarState extends State<ChatInputBar>
   bool get _hasText => widget.controller.text.trim().isNotEmpty;
   bool get _canSend => _hasText || widget.hasImageDraft;
 
-  static const Color _turquoiseSend = Color(0xFF00BFA5);
+  // Gönder tuşu rengi: daha parlak, iştah açıcı royal blue
+  static const Color _turquoiseSend = FluxColors.chatAccent;
 
   @override
   Widget build(BuildContext context) {
@@ -377,16 +378,16 @@ class _ChatInputBarState extends State<ChatInputBar>
                             borderRadius: BorderRadius.circular(14),
                             child: AnimatedContainer(
                               duration: const Duration(milliseconds: 200),
-                              width: 28,
-                              height: 28,
+                              width: 30,
+                              height: 30,
                               decoration: _canSend && !widget.sending && _remainingCooldown == 0
                                   ? BoxDecoration(
-                                      color: FluxColors.chatMyBubbleBright,
+                                      color: _turquoiseSend,
                                       shape: BoxShape.circle,
                                       boxShadow: [
                                         BoxShadow(
-                                          color: FluxColors.chatMyBubbleBright.withOpacity(0.3),
-                                          blurRadius: 4,
+                                          color: _turquoiseSend.withOpacity(0.45),
+                                          blurRadius: 10,
                                           spreadRadius: 0,
                                         ),
                                       ],
@@ -433,8 +434,10 @@ class _ChatInputBarState extends State<ChatInputBar>
                                         )
                                       : Icon(
                                           Icons.send_rounded,
-                                          color: _canSend ? Colors.white : FluxColors.chatAccent,
-                                          size: 16,
+                                          color: _canSend
+                                              ? Colors.white
+                                              : _turquoiseSend.withOpacity(0.55),
+                                          size: 17,
                                         )),
                             ),
                           ),
