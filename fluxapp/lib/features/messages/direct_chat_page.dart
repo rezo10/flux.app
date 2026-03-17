@@ -2470,42 +2470,44 @@ class _DmChatBubble extends StatelessWidget {
                 ),
               ),
             ),
-          Wrap(
-            alignment: WrapAlignment.end,
-            crossAxisAlignment: WrapCrossAlignment.end,
-            runSpacing: 4,
-            children: [
-              _HighlightedText(
-                text: text,
-                query: searchQuery,
-                isPrimary: isPrimaryMatch,
-              ),
-              if (timeStr.isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.only(left: 6),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        timeStr,
-                        style: TextStyle(
-                          fontSize: 9,
-                          color: isMe ? Colors.white.withOpacity(0.7) : Colors.white54,
-                        ),
-                      ),
-                      if (isMe) ...[
-                        const SizedBox(width: 3),
-                        Icon(
-                          isPending ? Icons.schedule_rounded : Icons.check_rounded,
-                          size: 10,
-                          color: Colors.white.withOpacity(isPending ? 0.45 : 0.7),
-                        ),
-                      ]
-                    ],
-                  ),
-                ),
-            ],
+          _HighlightedText(
+            text: text,
+            query: searchQuery,
+            isPrimary: isPrimaryMatch,
           ),
+          if (timeStr.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    Text(
+                      timeStr,
+                      style: TextStyle(
+                        fontSize: 9,
+                        color: isMe
+                            ? Colors.white.withOpacity(0.7)
+                            : Colors.white54,
+                      ),
+                    ),
+                    if (isMe) ...[
+                      const SizedBox(width: 3),
+                      Icon(
+                        isPending
+                            ? Icons.schedule_rounded
+                            : Icons.check_rounded,
+                        size: 10,
+                        color: Colors.white
+                            .withOpacity(isPending ? 0.45 : 0.7),
+                      ),
+                    ]
+                  ],
+                ),
+              ),
+            ),
         ],
       );
       contentWidget = Container(
