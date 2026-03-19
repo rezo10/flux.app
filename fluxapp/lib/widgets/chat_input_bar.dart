@@ -104,9 +104,13 @@ class _ChatInputBarState extends State<ChatInputBar>
 
   Future<void> _onSendTapped() async {
     if (!_canSend || widget.sending || _remainingCooldown > 0) return;
-    // Bounce animasyonu: küçül → eski boyut
-    await _sendAnim.forward();
-    await _sendAnim.reverse();
+    // WhatsApp hissi: gönderimi bekletmeden anında tetikle.
+    // Bounce animasyonunu arkada non-blocking çalıştırıyoruz.
+    _sendAnim.forward(from: 0).then((_) {
+      if (mounted) {
+        _sendAnim.reverse();
+      }
+    });
     widget.onSend();
     _startCooldown();
   }

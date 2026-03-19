@@ -3194,11 +3194,17 @@ class _ChannelChatState extends State<_ChannelChat>
               .where((m) => !blocked.contains(m['profile_id']))
               .toList();
           try {
-            final commRes = await supabase.from('communities').select('brand').eq('id', widget.communityId).maybeSingle();
+            final commRes = await supabase
+                .from('communities')
+                .select('brand, model')
+                .eq('id', widget.communityId)
+                .maybeSingle();
             final brandStr = commRes?['brand']?.toString() ?? '';
+            final modelStr = commRes?['model']?.toString() ?? '';
             final mocks = getGlobalMockups(
               communityId: widget.communityId,
               brand: brandStr,
+              model: modelStr,
               category: widget.category,
               currentUserId: supabase.auth.currentUser?.id ?? 'mock-current',
             );
@@ -3253,11 +3259,17 @@ class _ChannelChatState extends State<_ChannelChat>
           }
           if (_streamController != null && !_streamController!.isClosed) {
             try {
-              final commRes = await supabase.from('communities').select('brand').eq('id', widget.communityId).maybeSingle();
+              final commRes = await supabase
+                  .from('communities')
+                  .select('brand, model')
+                  .eq('id', widget.communityId)
+                  .maybeSingle();
               final brandStr = commRes?['brand']?.toString() ?? '';
+              final modelStr = commRes?['model']?.toString() ?? '';
               final mocks = getGlobalMockups(
                 communityId: widget.communityId,
                 brand: brandStr,
+                model: modelStr,
                 category: widget.category,
                 currentUserId: supabase.auth.currentUser?.id ?? 'mock-current',
               );
@@ -3823,7 +3835,9 @@ class _ChannelChatState extends State<_ChannelChat>
 
   Future<void> _sendMessage() async {
     final membershipSvc = CommunityMembershipService.instance;
-    final isMember = await membershipSvc.isMember(widget.communityId);
+    final cachedMembership = membershipSvc.getCachedMembership(widget.communityId);
+    final isMember =
+        cachedMembership ?? await membershipSvc.isMember(widget.communityId);
     if (!isMember) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(

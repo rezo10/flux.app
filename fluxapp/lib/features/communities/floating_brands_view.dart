@@ -80,6 +80,12 @@ class _FloatingBrandsViewState extends State<FloatingBrandsView>
   // Brand selector collapsed / expanded state
   bool _brandsExpanded = false;
 
+  String _favKey(String brand, String model) {
+    final b = brand.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
+    final m = model.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
+    return '${b}_$m';
+  }
+
   // Animation for the model overlay entrance
   late AnimationController _overlayController;
   late Animation<double> _overlayFade;
@@ -466,8 +472,11 @@ class _FloatingBrandsViewState extends State<FloatingBrandsView>
                           (fav['brand']?['name']?.toString() ?? '') +
                               ' ' +
                               (fav['model']?['name']?.toString() ?? '');
-                      final favKey =
-                          '${fav['brand']?['name']}_${fav['model']?['name']}';
+                      final brandName =
+                          fav['brand']?['name']?.toString() ?? '';
+                      final modelName =
+                          fav['model']?['name']?.toString() ?? '';
+                      final favKey = _favKey(brandName, modelName);
                       final hasFavUnread =
                           widget.favoriteUnreadMap[favKey] == true;
                       final memberCount =
@@ -1057,11 +1066,11 @@ class _GlobalActionRow extends StatelessWidget {
               // Turuncu Nokta (Destek Yanıtı)
               if (hasSupportUnread > 0)
                 _SupportUnreadBadge(count: hasSupportUnread),
-              if (memberCount != null)
+              if (memberCount != null || isFavoriteStyle)
                 Padding(
                   padding: const EdgeInsets.only(right: 8.0, left: 4.0),
                   child: Text(
-                    '👥 $memberCount',
+                    '👥 ${memberCount ?? 0}',
                     style: TextStyle(
                       color: Colors.white.withOpacity(0.65),
                       fontSize: 11,

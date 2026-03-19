@@ -88,10 +88,12 @@ class _DirectChatPageState extends State<DirectChatPage> {
   List<Map<String, dynamic>> _latestMessages = [];
   bool _showScrollToBottom = false;
   int _unreadCount = 0;
+  late final DateTime _chatOpenedAt;
 
   @override
   void initState() {
     super.initState();
+    _chatOpenedAt = DateTime.now().toUtc();
     _loadLastReadAt();
     _loadOtherUserProfile();
     _loadMyProfile(); // Kendi profilimizi cache'le
@@ -1335,8 +1337,12 @@ class _DirectChatPageState extends State<DirectChatPage> {
                         if ((msg['profile_id'] as String?) == currentUserId) return false;
                         final createdAt = msg['created_at'] as String?;
                         if (createdAt == null || createdAt.isEmpty) return false;
-                        final dt = DateTime.tryParse(createdAt);
-                        return dt != null && dt.isAfter(_lastReadAt!);
+                        final dt = DateTime.tryParse(createdAt)?.toUtc();
+                        if (dt == null) return false;
+                        // "Yeni mesaj" etiketi sadece sohbete girmeden ÖNCE biriken
+                        // mesajlar için gösterilir; sohbet açıkken gelenler bu sayacı artırmaz.
+                        if (dt.isAfter(_chatOpenedAt)) return false;
+                        return dt.isAfter(_lastReadAt!);
                       }
 
                       int currentUnreadCount = 0;
@@ -1415,9 +1421,9 @@ class _DirectChatPageState extends State<DirectChatPage> {
                           final index = _isTyping ? rawIndex - 1 : rawIndex;
                           final msg = messages[index];
                           final showUnreadDivider =
-                              isUnread(index) &&
-                                  (index == messages.length - 1 ||
-                                      !isUnread(index + 1));
+                              firstUnreadIndex != null &&
+                              currentUnreadCount > 0 &&
+                              index == firstUnreadIndex;
                           final isMe = msg['profile_id'] == currentUserId;
                           final content = msg['content'] as String? ?? '';
                           final messageType =
@@ -1587,7 +1593,9 @@ class _DirectChatPageState extends State<DirectChatPage> {
                             animate: shouldAnimate,
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              // Mesaj balonları metin boyuna göre ölçülmeli;
+                              // stretch tüm satırı zorla genişletiyordu.
+                              crossAxisAlignment: CrossAxisAlignment.center,
                               children: [
                                 if (showUnreadDivider)
                                   _UnreadDivider(unreadCount: currentUnreadCount),
@@ -2470,43 +2478,57 @@ class _DmChatBubble extends StatelessWidget {
                 ),
               ),
             ),
-          _HighlightedText(
-            text: text,
-            query: searchQuery,
-            isPrimary: isPrimaryMatch,
-          ),
           if (timeStr.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.only(top: 2),
-              child: Align(
-                alignment: Alignment.centerRight,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    Text(
-                      timeStr,
-                      style: TextStyle(
-                        fontSize: 9,
-                        color: isMe
-                            ? Colors.white.withOpacity(0.7)
-                            : Colors.white54,
-                      ),
-                    ),
-                    if (isMe) ...[
-                      const SizedBox(width: 3),
-                      Icon(
-                        isPending
-                            ? Icons.schedule_rounded
-                            : Icons.check_rounded,
-                        size: 10,
-                        color: Colors.white
-                            .withOpacity(isPending ? 0.45 : 0.7),
-                      ),
-                    ]
-                  ],
+            Stack(
+              children: [
+                Padding(
+                  // Metin ile saat üst üste binmesin; köşede saat alanı rezerve.
+                  padding: EdgeInsets.only(
+                    right: isMe ? 40 : 28,
+                    bottom: 12,
+                  ),
+                  child: _HighlightedText(
+                    text: text,
+                    query: searchQuery,
+                    isPrimary: isPrimaryMatch,
+                  ),
                 ),
-              ),
+                Positioned(
+                  right: 0,
+                  bottom: 0,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        timeStr,
+                        style: TextStyle(
+                          fontSize: 10,
+                          color: isMe
+                              ? Colors.white.withOpacity(0.65)
+                              : Colors.white54,
+                        ),
+                      ),
+                      if (isMe) ...[
+                        const SizedBox(width: 3),
+                        Icon(
+                          isPending
+                              ? Icons.schedule_rounded
+                              : Icons.check_rounded,
+                          size: 11,
+                          color:
+                              Colors.white.withOpacity(isPending ? 0.45 : 0.65),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+            )
+          else
+            _HighlightedText(
+              text: text,
+              query: searchQuery,
+              isPrimary: isPrimaryMatch,
             ),
         ],
       );
@@ -2619,17 +2641,23 @@ class _DmChatBubble extends StatelessWidget {
           )
         : avatarWidget;
     final margin = bottomMargin ?? (isLastInSequence ? 20.0 : 2.0);
+
     return Align(
       alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
       child: Container(
         margin: EdgeInsets.only(bottom: margin),
-        constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.88),
+        constraints:
+            BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.88),
         child: isMe
             ? Row(
                 mainAxisSize: MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.end,
                 crossAxisAlignment: CrossAxisAlignment.end,
-                children: [Flexible(child: column), const SizedBox(width: 4), avatar],
+                children: [
+                  Flexible(child: column),
+                  const SizedBox(width: 4),
+                  avatar,
+                ],
               )
             : Row(
                 mainAxisSize: MainAxisSize.min,

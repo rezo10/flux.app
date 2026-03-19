@@ -1,4 +1,5 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:flutter/foundation.dart';
 
 /// Topluluk üyelikleri (join/leave + cache).
 class CommunityMembershipService {
@@ -8,11 +9,19 @@ class CommunityMembershipService {
 
   final SupabaseClient _supabase = Supabase.instance.client;
   final Map<String, bool> _membershipCache = {};
+  final ValueNotifier<int> updateTrigger = ValueNotifier<int>(0);
 
   String? get _userId => _supabase.auth.currentUser?.id;
 
   String _cacheKey(String userId, String communityId) =>
       '$userId::$communityId';
+
+  /// UI akıcılığı için sync cache okuma (null => cache yok).
+  bool? getCachedMembership(String communityId) {
+    final uid = _userId;
+    if (uid == null) return null;
+    return _membershipCache[_cacheKey(uid, communityId)];
+  }
 
   Future<bool> isMember(String communityId) async {
     final uid = _userId;
@@ -44,6 +53,7 @@ class CommunityMembershipService {
     });
 
     _membershipCache[_cacheKey(uid, communityId)] = true;
+    updateTrigger.value++;
   }
 
   Future<void> leave(String communityId) async {
@@ -57,6 +67,7 @@ class CommunityMembershipService {
         .eq('community_id', communityId);
 
     _membershipCache[_cacheKey(uid, communityId)] = false;
+    updateTrigger.value++;
   }
 
   void clearCache() => _membershipCache.clear();

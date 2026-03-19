@@ -11,6 +11,7 @@ import '../../services/community_unread_service.dart';
 import '../../services/support_unread_service.dart';
 import '../../services/haptic_service.dart';
 import '../../services/presence_service.dart';
+import '../../services/community_membership_service.dart';
 import 'brand_models_page.dart';
 import 'community_chat_page.dart';
 import 'floating_brands_view.dart';
@@ -42,6 +43,12 @@ String _normalizeBrandForSort(String s) {
       .replaceAll('ü', 'u')
       .replaceAll('ï', 'i')
       .replaceAll('ñ', 'n');
+}
+
+String _normalizeFavKey(String brand, String model) {
+  final b = brand.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
+  final m = model.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
+  return '${b}_$m';
 }
 
 /// Topluluk tab: Brand -> Model -> Chat.
@@ -105,7 +112,15 @@ class _CommunitiesPageState extends State<CommunitiesPage> {
       CommunityUnreadService.instance.updateTrigger
           .addListener(_onUnreadTrigger);
       SupportUnreadService.instance.updateTrigger.addListener(_onUnreadTrigger);
+      CommunityMembershipService.instance.updateTrigger
+          .addListener(_onMembershipTrigger);
     });
+  }
+
+  void _onMembershipTrigger() {
+    if (!mounted || _isRefreshing) return;
+    _loadUnreadIndicators(silent: true);
+    _loadGlobalChannelStats();
   }
 
   Future<void> _loadGlobalChannelStats() async {
@@ -201,6 +216,8 @@ class _CommunitiesPageState extends State<CommunitiesPage> {
         .removeListener(_onUnreadTrigger);
     SupportUnreadService.instance.updateTrigger
         .removeListener(_onUnreadTrigger);
+    CommunityMembershipService.instance.updateTrigger
+        .removeListener(_onMembershipTrigger);
     super.dispose();
   }
 
@@ -285,8 +302,14 @@ class _CommunitiesPageState extends State<CommunitiesPage> {
             _brandUnreadMap = Map<String, bool>.from(data['brandUnread'] ?? {});
             _brandReplyMap = Map<String, bool>.from(data['brandReply'] ?? {});
             _brandSupportMap = Map<String, int>.from(data['brandSupport'] ?? {});
-            _favoriteMemberCountMap =
-                Map<String, int>.from(data['favoriteMember'] ?? {});
+            final rawFav = Map<String, int>.from(data['favoriteMember'] ?? {});
+            _favoriteMemberCountMap = {
+              for (final e in rawFav.entries)
+                _normalizeFavKey(
+                  e.key.split('_').first,
+                  e.key.split('_').skip(1).join('_'),
+                ): e.value
+            };
           });
         }
       }
@@ -438,7 +461,7 @@ class _CommunitiesPageState extends State<CommunitiesPage> {
         if ((unreadCountMap[id] ?? 0) > 0) {
           byBrand[brand] = true;
           if (model != null && model.isNotEmpty) {
-            byFavStr['${brand}_$model'] = true;
+            byFavStr[_normalizeFavKey(brand, model)] = true;
           }
           if (brand == 'Genel' && model != null) {
             byGlobal[model] = unreadCountMap[id] ?? 0;
@@ -447,7 +470,7 @@ class _CommunitiesPageState extends State<CommunitiesPage> {
         if (replyMap[id] == true) {
           byBrandReply[brand] = true;
           if (model != null && model.isNotEmpty) {
-            byFavReplyStr['${brand}_$model'] = true;
+            byFavReplyStr[_normalizeFavKey(brand, model)] = true;
           }
           if (brand == 'Genel' && model != null) {
             byGlobalReply[model] = true;
@@ -457,17 +480,39 @@ class _CommunitiesPageState extends State<CommunitiesPage> {
           final count = supportMap[id]!;
           byBrandSupport[brand] = (byBrandSupport[brand] ?? 0) + count;
           if (model != null && model.isNotEmpty) {
-            byFavSupportStr['${brand}_$model'] = count;
+            final key = _normalizeFavKey(brand, model);
+            final prev = byFavSupportStr[key] ?? 0;
+            byFavSupportStr[key] = count > prev ? count : prev;
           }
           firstSupportComm ??= c; // ilk karşılaşılan community'yi tutarız
         }
         // Üyelik sayısını favori key'ine yaz
         if (model != null && model.isNotEmpty) {
-          final favKey = '${brand}_$model';
+          final favKey = _normalizeFavKey(brand, model);
           final mc = memberCountByCommunity[id] ?? 0;
-          if (mc > 0) {
+          // Aynı marka+model için birden fazla community kaydı varsa
+          // (eski veri/duplikasyon), 0 değeri dolu olanı ezmesin.
+          final prev = favMemberCount[favKey];
+          if (prev == null || mc > prev) {
             favMemberCount[favKey] = mc;
           }
+        }
+      }
+
+      // Favorilerde community kaydı henüz oluşmamış olsa bile
+      // kartta sayaç alanı görünsün diye varsayılan 0 ekle.
+      final prefs = await SharedPreferences.getInstance();
+      final favListStr = prefs.getStringList('fav_models') ?? [];
+      for (final raw in favListStr) {
+        try {
+          final decoded = jsonDecode(raw) as Map<String, dynamic>;
+          final b = decoded['brand']?['name']?.toString().trim() ?? '';
+          final m = decoded['model']?['name']?.toString().trim() ?? '';
+          if (b.isEmpty || m.isEmpty) continue;
+          final key = _normalizeFavKey(b, m);
+          favMemberCount.putIfAbsent(key, () => 0);
+        } catch (_) {
+          // bozuk favori satırını sessizce geç
         }
       }
       if (mounted) {

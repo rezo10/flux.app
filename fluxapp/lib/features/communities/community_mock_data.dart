@@ -1,400 +1,419 @@
+Map<String, dynamic> _mockMessage({
+  required String id,
+  required String communityId,
+  required String category,
+  required String profileId,
+  required String content,
+  required DateTime createdAt,
+  String? replyToMessageId,
+  String? nickname,
+  String? fullName,
+  String? avatarUrl,
+}) {
+  return {
+    'id': id,
+    'community_id': communityId,
+    'category': category,
+    'profile_id': profileId,
+    'content': content,
+    'message_type': 'text',
+    'created_at': createdAt.toIso8601String(),
+    if (replyToMessageId != null) 'reply_to_message_id': replyToMessageId,
+    'profiles': {
+      'nickname': nickname,
+      'full_name': fullName,
+      'avatar_url': avatarUrl,
+    },
+  };
+}
 
 List<Map<String, dynamic>> getGlobalMockups({
   required String communityId,
   required String brand,
+  required String model,
   required String category,
   required String currentUserId,
 }) {
-  // Fixed point in time (March 14, 2026, 12:00 UTC) to prevent dynamic shifting.
-  // From this point on, real user messages will naturally be more recent.
-  final now = DateTime(2026, 3, 14, 12, 0, 0).toUtc();
+  // Sabit tarih: 20 Mart 2026. Dinamik değil, tek seferlik geçmiş konuşmalar.
+  final anchor = DateTime(2026, 3, 20, 21, 30, 0).toUtc();
   final list = <Map<String, dynamic>>[];
 
-  // Yalnızca "genel" kategoriye mockup koyalım, diğer kategoriler temiz kalsın.
   if (category != 'genel') return [];
 
+  const avatarCar1 =
+      'https://images.unsplash.com/photo-1552519507-da3b142c6e3d?q=80&w=200';
+  const avatarCar2 =
+      'https://images.unsplash.com/photo-1494976388531-d1058494cdd8?q=80&w=200';
+  const avatarPerson1 =
+      'https://images.unsplash.com/photo-1527980965255-d3b416303d12?q=80&w=200';
+  const avatarPerson2 =
+      'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=200';
+  const avatarPerson3 =
+      'https://images.unsplash.com/photo-1599566150163-29194dcaad36?q=80&w=200';
+
   final brandLower = brand.toLowerCase();
+  final modelTrim = model.trim();
+  final modelLower = modelTrim.toLowerCase();
+  final isGenelSohbet = modelTrim == 'Genel Sohbet';
+  final isPopular = modelTrim == 'Popüler Tartışma';
 
-  // Avatar URL Havuzu
-  const avatarCar1 = 'https://images.unsplash.com/photo-1552519507-da3b142c6e3d?q=80&w=200';
-  const avatarCar2 = 'https://images.unsplash.com/photo-1494976388531-d1058494cdd8?q=80&w=200';
-  const avatarPerson1 = 'https://images.unsplash.com/photo-1527980965255-d3b416303d12?q=80&w=200';
-  const avatarPerson2 = 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=200';
-  const avatarPerson3 = 'https://images.unsplash.com/photo-1599566150163-29194dcaad36?q=80&w=200';
-
-  if (brandLower.contains('togg')) {
+  if (isGenelSohbet) {
     list.addAll([
-      {
-        'id': 'mock-t1',
-        'community_id': communityId,
-        'category': category,
-        'profile_id': 'mock-user-1',
-        'content': 'Herkese merhaba, T10X aracımı teslim aldım. Trugo kartını nereden temin edebilirim, uygulamadan mı yollanıyor?',
-        'message_type': 'text',
-        'created_at': now.subtract(const Duration(days: 1, hours: 2)).toIso8601String(),
-        'profiles': {
-          'nickname': 'yerlioto',
-          'full_name': null,
-          'avatar_url': avatarCar1,
-        }
-      },
-      {
-        'id': 'mock-t2',
-        'community_id': communityId,
-        'category': category,
-        'profile_id': 'mock-user-2',
-        'content': 'hayırlı olsun hocam, trumore uygulamasından sipariş ediyorsunuz ptt kargo ile 1 haftada geliyor.',
-        'message_type': 'text',
-        'created_at': now.subtract(const Duration(days: 1, hours: 1, minutes: 40)).toIso8601String(),
-        'reply_to_message_id': 'mock-t1',
-        'profiles': {
-          'nickname': null,
-          'full_name': 'Ali yılmaz',
-          'avatar_url': avatarPerson1,
-        }
-      },
-      {
-        'id': 'mock-t3',
-        'community_id': communityId,
-        'category': category,
-        'profile_id': 'mock-user-3',
-        'content': 'Teşekkürler bilgi için 😊',
-        'message_type': 'text',
-        'created_at': now.subtract(const Duration(days: 1, hours: 1, minutes: 10)).toIso8601String(),
-        'profiles': {
-          'nickname': 'mustafaK',
-          'full_name': null,
-          'avatar_url': null,
-        }
-      },
-      {
-        'id': 'mock-t4',
-        'community_id': communityId,
-        'category': category,
-        'profile_id': 'mock-user-4',
-        'content': 'arkadaşlar v1.4 yazılım güncellemesi bayilerde atılmaya başlanmış. yüz tanıma falan gelmiş diyorlar deneyen oldu mu?',
-        'message_type': 'text',
-        'created_at': now.subtract(const Duration(hours: 15)).toIso8601String(),
-        'profiles': {
-          'nickname': 'ElektrikliAdam',
-          'full_name': null,
-          'avatar_url': avatarCar2,
-        }
-      },
-      {
-        'id': 'mock-t5',
-        'community_id': communityId,
-        'category': category,
-        'profile_id': 'mock-user-5',
-        'content': 'Ben geçen hafta Zeytinburnu servisinde attırdım, evet yüz tanıma çok iyi çalışıyor profile otomatik geçiyor.',
-        'message_type': 'text',
-        'created_at': now.subtract(const Duration(hours: 14)).toIso8601String(),
-        'reply_to_message_id': 'mock-t4',
-        'profiles': {
-          'nickname': null,
-          'full_name': 'Büşra Y.',
-          'avatar_url': avatarPerson2,
-        }
-      },
-      {
-        'id': 'mock-t6',
-        'community_id': communityId,
-        'category': category,
-        'profile_id': 'mock-user-6',
-        'content': 'Kış aylarında uzun menzilli versiyon ile reel kullanımda kaç km görüyorsunuz? Havalar soğudu menzil epey düştü sanki bende.',
-        'message_type': 'text',
-        'created_at': now.subtract(const Duration(hours: 8)).toIso8601String(),
-        'profiles': {
-          'nickname': 'gezgin_t10x',
-          'full_name': null,
-          'avatar_url': null,
-        }
-      },
-      {
-        'id': 'mock-t7',
-        'community_id': communityId,
-        'category': category,
-        'profile_id': 'mock-user-7',
-        'content': 'Kış lastikleri + klima açık olunca menzilin %20 düşmesi tüm elektrikli araçlarda standart. Togg\'a özel bir durum değil.',
-        'message_type': 'text',
-        'created_at': now.subtract(const Duration(hours: 7)).toIso8601String(),
-        'profiles': {
-          'nickname': null,
-          'full_name': 'Mert can',
-          'avatar_url': avatarPerson3,
-        }
-      },
-      {
-        'id': 'mock-t8',
-        'community_id': communityId,
-        'category': category,
-        'profile_id': 'mock-user-6',
-        'content': 'anladım hocam ilk tecrübem olunca biraz tedirgin olmuştum.',
-        'message_type': 'text',
-        'created_at': now.subtract(const Duration(hours: 6, minutes: 45)).toIso8601String(),
-        'reply_to_message_id': 'mock-t7',
-        'profiles': {
-          'nickname': 'gezgin_t10x',
-          'full_name': null,
-          'avatar_url': null,
-        }
-      },
-      {
-        'id': 'mock-t9',
-        'community_id': communityId,
-        'category': category,
-        'profile_id': 'mock-user-8',
-        'content': 'Cam tavanına perde taktıran oldu mu? Yazın sıcak oluyor deniyor kaplatma dışı çözüm var mıdır.',
-        'message_type': 'text',
-        'created_at': now.subtract(const Duration(hours: 2)).toIso8601String(),
-        'profiles': {
-          'nickname': 'cenk_togg',
-          'full_name': null,
-          'avatar_url': avatarCar1,
-        }
-      },
-      {
-        'id': 'mock-t10',
-        'community_id': communityId,
-        'category': category,
-        'profile_id': 'mock-user-1',
-        'content': 'gecen ay yetkili serviste orjinal perde taktırdım ben. baya estetik duruyor tavanın içinde kayboluyor önerebilirim hocam.',
-        'message_type': 'text',
-        'created_at': now.subtract(const Duration(minutes: 30)).toIso8601String(),
-        'reply_to_message_id': 'mock-t9',
-        'profiles': {
-          'nickname': 'yerlioto',
-          'full_name': null,
-          'avatar_url': avatarCar1,
-        }
-      }
+      _mockMessage(
+        id: 'mock-g1',
+        communityId: communityId,
+        category: category,
+        profileId: 'mock-user-g1',
+        content:
+            'Herkese selam, bugün şarj fiyatları yine güncellenmiş. Uzun yolda hangi uygulamayı takip ediyorsunuz?',
+        createdAt: anchor.subtract(const Duration(days: 4, hours: 1)),
+        nickname: 'rotaelektrik',
+        avatarUrl: avatarCar1,
+      ),
+      _mockMessage(
+        id: 'mock-g2',
+        communityId: communityId,
+        category: category,
+        profileId: 'mock-user-g2',
+        content:
+            'Ben PlugShare + markaların kendi uygulaması ile ilerliyorum, istasyon yorumları çok işe yarıyor.',
+        createdAt: anchor.subtract(const Duration(days: 4, minutes: 32)),
+        replyToMessageId: 'mock-g1',
+        fullName: 'Deniz K.',
+        avatarUrl: avatarPerson2,
+      ),
+      _mockMessage(
+        id: 'mock-g3',
+        communityId: communityId,
+        category: category,
+        profileId: 'mock-user-g3',
+        content:
+            'Akşam saatlerinde DC yoğunluğu çok artıyor, mümkünse sabah erken saat daha rahat.',
+        createdAt: anchor.subtract(const Duration(days: 3, hours: 3)),
+        nickname: 'kilowatt',
+        avatarUrl: avatarPerson1,
+      ),
+      _mockMessage(
+        id: 'mock-g4',
+        communityId: communityId,
+        category: category,
+        profileId: 'mock-user-g4',
+        content:
+            'Katılıyorum, bir de batarya yüzde 10-60 arası çok daha hızlı doluyor, planı buna göre yapmak iyi oluyor.',
+        createdAt: anchor.subtract(const Duration(days: 3, hours: 2, minutes: 35)),
+        replyToMessageId: 'mock-g3',
+        fullName: 'Merve A.',
+      ),
+      _mockMessage(
+        id: 'mock-g5',
+        communityId: communityId,
+        category: category,
+        profileId: 'mock-user-g5',
+        content:
+            'Yeni gelenler için küçük not: evde AC şarjda gece tarifesi baya avantaj sağlıyor.',
+        createdAt: anchor.subtract(const Duration(days: 2, hours: 5)),
+        nickname: 'evsarji',
+        avatarUrl: avatarCar2,
+      ),
+      _mockMessage(
+        id: 'mock-g6',
+        communityId: communityId,
+        category: category,
+        profileId: 'mock-user-g6',
+        content:
+            'Bugün navigasyon rota planlamasında daha iyi iş çıkardı sanki, şarj duraklarını doğru seçti.',
+        createdAt: anchor.subtract(const Duration(days: 1, hours: 6)),
+        nickname: 'sakinpilot',
+        avatarUrl: avatarPerson3,
+      ),
+      _mockMessage(
+        id: 'mock-g7',
+        communityId: communityId,
+        category: category,
+        profileId: 'mock-user-g2',
+        content: 'Aynen son güncellemeden sonra rota süresi de daha tutarlı.',
+        createdAt: anchor.subtract(const Duration(days: 1, hours: 5, minutes: 28)),
+        replyToMessageId: 'mock-g6',
+        fullName: 'Deniz K.',
+        avatarUrl: avatarPerson2,
+      ),
+    ]);
+  } else if (isPopular) {
+    list.addAll([
+      _mockMessage(
+        id: 'mock-p1',
+        communityId: communityId,
+        category: category,
+        profileId: 'mock-user-p1',
+        content: '🔥 Günün konusu: Mart güncellemesiyle menzil tahmini sizde düzeldi mi?',
+        createdAt: anchor.subtract(const Duration(days: 3, hours: 2)),
+        nickname: 'trendtakip',
+        avatarUrl: avatarCar2,
+      ),
+      _mockMessage(
+        id: 'mock-p2',
+        communityId: communityId,
+        category: category,
+        profileId: 'mock-user-p2',
+        content:
+            'Benim araçta şehir içi tahminler daha gerçekçi oldu, uzun yolda hala biraz iyimser.',
+        createdAt: anchor.subtract(const Duration(days: 3, hours: 1, minutes: 36)),
+        replyToMessageId: 'mock-p1',
+        fullName: 'Cem Y.',
+        avatarUrl: avatarPerson1,
+      ),
+      _mockMessage(
+        id: 'mock-p3',
+        communityId: communityId,
+        category: category,
+        profileId: 'mock-user-p3',
+        content:
+            'Bir diğer popüler başlık da lastik basıncı, düşük olunca tüketim bariz yükseliyor.',
+        createdAt: anchor.subtract(const Duration(days: 2, hours: 7)),
+        nickname: 'sifiremniyet',
+        avatarUrl: avatarPerson3,
+      ),
+      _mockMessage(
+        id: 'mock-p4',
+        communityId: communityId,
+        category: category,
+        profileId: 'mock-user-p4',
+        content: 'Doğru, ben basıncı fabrika değerine çekince 1 kWh/100km iyileşti.',
+        createdAt: anchor.subtract(const Duration(days: 2, hours: 6, minutes: 18)),
+        replyToMessageId: 'mock-p3',
+        fullName: 'Yasin T.',
+      ),
+      _mockMessage(
+        id: 'mock-p5',
+        communityId: communityId,
+        category: category,
+        profileId: 'mock-user-p5',
+        content:
+            'Bu hafta en çok konuşulan 3 konu: menzil, şarj fiyatı, otonom sürüşte şerit takibi.',
+        createdAt: anchor.subtract(const Duration(days: 1, hours: 10)),
+        nickname: 'otodergi',
+        avatarUrl: avatarCar1,
+      ),
+      _mockMessage(
+        id: 'mock-p6',
+        communityId: communityId,
+        category: category,
+        profileId: 'mock-user-p2',
+        content: 'Şerit takibi yağmurda biraz kararsız, kuru asfaltta gayet iyi.',
+        createdAt: anchor.subtract(const Duration(days: 1, hours: 8, minutes: 20)),
+        replyToMessageId: 'mock-p5',
+        fullName: 'Cem Y.',
+        avatarUrl: avatarPerson1,
+      ),
+    ]);
+  } else if (brandLower.contains('togg')) {
+    final toggTopic = modelLower.contains('t10f')
+        ? 'T10F fastback bagaj hacmi ve tüketim'
+        : 'T10X kış menzili ve Trugo deneyimi';
+
+    list.addAll([
+      _mockMessage(
+        id: 'mock-t1',
+        communityId: communityId,
+        category: category,
+        profileId: 'mock-user-1',
+        content:
+            '$modelTrim kullanıcıları burada mı? Bugünün konusu: $toggTopic. Deneyim paylaşalım.',
+        createdAt: anchor.subtract(const Duration(days: 5, hours: 2)),
+        nickname: 'yerlioto',
+        avatarUrl: avatarCar1,
+      ),
+      _mockMessage(
+        id: 'mock-t2',
+        communityId: communityId,
+        category: category,
+        profileId: 'mock-user-2',
+        content:
+            'Benim $modelTrim şehir içi tüketimim bu hafta 18-19 kWh bandında, hava serinken normal gibi.',
+        createdAt: anchor.subtract(const Duration(days: 5, hours: 1, minutes: 30)),
+        replyToMessageId: 'mock-t1',
+        fullName: 'Ali Yılmaz',
+        avatarUrl: avatarPerson1,
+      ),
+      _mockMessage(
+        id: 'mock-t3',
+        communityId: communityId,
+        category: category,
+        profileId: 'mock-user-3',
+        content:
+            'Trugo istasyonlarında bu model ile şarj eğrisi ilk 15 dakikada çok iyi geliyor.',
+        createdAt: anchor.subtract(const Duration(days: 3, hours: 6)),
+        nickname: 'mustafaK',
+      ),
+      _mockMessage(
+        id: 'mock-t4',
+        communityId: communityId,
+        category: category,
+        profileId: 'mock-user-4',
+        content:
+            '$modelTrim için son yazılımda klima optimizasyonu hissedilir olmuş, menzile katkısı var.',
+        createdAt: anchor.subtract(const Duration(days: 2, hours: 12)),
+        nickname: 'ElektrikliAdam',
+        avatarUrl: avatarCar2,
+      ),
+      _mockMessage(
+        id: 'mock-t5',
+        communityId: communityId,
+        category: category,
+        profileId: 'mock-user-5',
+        content:
+            'Aynı fikirdeyim, özellikle trafikte beklerken tüketim daha stabil kaldı.',
+        createdAt: anchor.subtract(const Duration(days: 2, hours: 11, minutes: 18)),
+        replyToMessageId: 'mock-t4',
+        fullName: 'Büşra Y.',
+        avatarUrl: avatarPerson2,
+      ),
+      _mockMessage(
+        id: 'mock-t6',
+        communityId: communityId,
+        category: category,
+        profileId: 'mock-user-6',
+        content:
+            '20 Mart itibarıyla ben $modelTrim ile 12 bin km gördüm, genel memnuniyet yüksek 👍',
+        createdAt: anchor.subtract(const Duration(hours: 7)),
+        nickname: 'gezgin_togg',
+        avatarUrl: avatarPerson3,
+      ),
     ]);
   } else if (brandLower.contains('tesla')) {
+    final teslaTopic = modelLower.contains('model y')
+        ? 'Model Y süspansiyon ve tüketim'
+        : modelLower.contains('model 3')
+            ? 'Model 3 Highland yol sesi'
+            : '$modelTrim günlük kullanım';
+
     list.addAll([
-      {
-        'id': 'mock-ts1',
-        'community_id': communityId,
-        'category': category,
-        'profile_id': 'mock-user-11',
-        'content': 'Arkadaşlar merhaba, hava -5 derecelere düştü. Kış lastikleriyle Model Y Long Range kullananların menzilleri ne alemde?',
-        'message_type': 'text',
-        'created_at': now.subtract(const Duration(days: 2)).toIso8601String(),
-        'profiles': {
-          'nickname': 'BataryaKafası',
-          'full_name': null,
-          'avatar_url': avatarPerson3,
-        }
-      },
-      {
-        'id': 'mock-ts2',
-        'community_id': communityId,
-        'category': category,
-        'profile_id': 'mock-user-12',
-        'content': 'kışın ısı pompası harikalar yaratıyor ama yine de 380km falan anca çıkıyor tam şarjla.',
-        'message_type': 'text',
-        'created_at': now.subtract(const Duration(days: 1, hours: 23)).toIso8601String(),
-        'reply_to_message_id': 'mock-ts1',
-        'profiles': {
-          'nickname': 'teslaPilot',
-          'full_name': null,
-          'avatar_url': avatarCar2,
-        }
-      },
-      {
-        'id': 'mock-ts3',
-        'community_id': communityId,
-        'category': category,
-        'profile_id': 'mock-user-13',
-        'content': 'Ben Performance kullanıyorum, 20 jantla 340 lara kadar inebiliyor. o lastikler menzili çok törpülüyor.',
-        'message_type': 'text',
-        'created_at': now.subtract(const Duration(days: 1, hours: 10)).toIso8601String(),
-        'profiles': {
-          'nickname': null,
-          'full_name': 'Ahmet duran',
-          'avatar_url': null,
-        }
-      },
-      {
-        'id': 'mock-ts4',
-        'community_id': communityId,
-        'category': category,
-        'profile_id': 'mock-user-14',
-        'content': 'Arkadaşlar araç içindeyken premium connectivity paketi 1 ay sonra bitiyor diyor. tr de aktif edilecek mi kredi kartı ile?',
-        'message_type': 'text',
-        'created_at': now.subtract(const Duration(hours: 20)).toIso8601String(),
-        'profiles': {
-          'nickname': 'tesla_tr',
-          'full_name': null,
-          'avatar_url': avatarCar1,
-        }
-      },
-      {
-        'id': 'mock-ts5',
-        'community_id': communityId,
-        'category': category,
-        'profile_id': 'mock-user-15',
-        'content': 'henüz aktif değil ne yazık ki, herkes telefonun kişisel erişim noktasından wifi ile bağlanarak çözüyor. araca binerken otomatik bağlanıyor valla.',
-        'message_type': 'text',
-        'created_at': now.subtract(const Duration(hours: 19, minutes: 30)).toIso8601String(),
-        'reply_to_message_id': 'mock-ts4',
-        'profiles': {
-          'nickname': null,
-          'full_name': 'selin_',
-          'avatar_url': avatarPerson2,
-        }
-      },
-      {
-        'id': 'mock-ts6',
-        'community_id': communityId,
-        'category': category,
-        'profile_id': 'mock-user-16',
-        'content': 'Selamlar! Sentry mode (Nöbetçi Modu) sürekli açık kalıyorsa geceden sabaha %3-4 zaten gidiyor şarj. o da büyük etken bilginiz olsun.',
-        'message_type': 'text',
-        'created_at': now.subtract(const Duration(hours: 9)).toIso8601String(),
-        'profiles': {
-          'nickname': 'aydinlik',
-          'full_name': null,
-          'avatar_url': avatarPerson1,
-        }
-      },
-      {
-        'id': 'mock-ts7',
-        'community_id': communityId,
-        'category': category,
-        'profile_id': 'mock-user-11',
-        'content': 'evin otoparkında kapatsam mı gece?',
-        'message_type': 'text',
-        'created_at': now.subtract(const Duration(hours: 8)).toIso8601String(),
-        'reply_to_message_id': 'mock-ts6',
-        'profiles': {
-          'nickname': 'BataryaKafası',
-          'full_name': null,
-          'avatar_url': avatarPerson3,
-        }
-      },
-      {
-        'id': 'mock-ts8',
-        'community_id': communityId,
-        'category': category,
-        'profile_id': 'mock-user-16',
-        'content': 'güvenlik sıkıntısı yoksa kesin kapat, ben işleme menüsünden EV hariç heryerde aç seçeneğini tikledim otomatik evde kapanıyor',
-        'message_type': 'text',
-        'created_at': now.subtract(const Duration(hours: 7)).toIso8601String(),
-        'reply_to_message_id': 'mock-ts7',
-        'profiles': {
-          'nickname': 'aydinlik',
-          'full_name': null,
-          'avatar_url': avatarPerson1,
-        }
-      },
-      {
-        'id': 'mock-ts9',
-        'community_id': communityId,
-        'category': category,
-        'profile_id': 'mock-user-17',
-        'content': 'Vision park asistanı hala bazen çok absürt engeller görüyor sizde de durum böyle mi güncelleme bekliyoruz',
-        'message_type': 'text',
-        'created_at': now.subtract(const Duration(hours: 3)).toIso8601String(),
-        'profiles': {
-          'nickname': null,
-          'full_name': 'Kaan T.',
-          'avatar_url': null,
-        }
-      },
-      {
-        'id': 'mock-ts10',
-        'community_id': communityId,
-        'category': category,
-        'profile_id': 'mock-user-12',
-        'content': 'High Fidelity Park Assist süper aslında ama dar sokaklarda kamyon çıkarıyor bazen ekrana 😂 alışıyorsun yavaş yavaş',
-        'message_type': 'text',
-        'created_at': now.subtract(const Duration(minutes: 45)).toIso8601String(),
-        'reply_to_message_id': 'mock-ts9',
-        'profiles': {
-          'nickname': 'teslaPilot',
-          'full_name': null,
-          'avatar_url': avatarCar2,
-        }
-      }
+      _mockMessage(
+        id: 'mock-ts1',
+        communityId: communityId,
+        category: category,
+        profileId: 'mock-user-11',
+        content: '$modelTrim sahipleri, bu haftaki başlık: $teslaTopic',
+        createdAt: anchor.subtract(const Duration(days: 4, hours: 4)),
+        nickname: 'BataryaKafası',
+        avatarUrl: avatarPerson3,
+      ),
+      _mockMessage(
+        id: 'mock-ts2',
+        communityId: communityId,
+        category: category,
+        profileId: 'mock-user-12',
+        content:
+            'Benim $modelTrim uzun yolda 120 sabitte gayet iyi, rüzgar olunca bariz etkileniyor.',
+        createdAt: anchor.subtract(const Duration(days: 4, hours: 3, minutes: 20)),
+        replyToMessageId: 'mock-ts1',
+        nickname: 'teslaPilot',
+        avatarUrl: avatarCar2,
+      ),
+      _mockMessage(
+        id: 'mock-ts3',
+        communityId: communityId,
+        category: category,
+        profileId: 'mock-user-13',
+        content:
+            'Bu modelde yazılım güncellemeleri çok şey değiştiriyor, son iki sürümde otopilot daha akıcı.',
+        createdAt: anchor.subtract(const Duration(days: 2, hours: 8)),
+        fullName: 'Ahmet Duran',
+      ),
+      _mockMessage(
+        id: 'mock-ts4',
+        communityId: communityId,
+        category: category,
+        profileId: 'mock-user-14',
+        content:
+            '$modelTrim için lastik sesi konusu bende 19 jantta arttı, 18 jant daha konforlu gibi.',
+        createdAt: anchor.subtract(const Duration(days: 1, hours: 16)),
+        nickname: 'tesla_tr',
+        avatarUrl: avatarCar1,
+      ),
+      _mockMessage(
+        id: 'mock-ts5',
+        communityId: communityId,
+        category: category,
+        profileId: 'mock-user-15',
+        content: 'Katılıyorum, ben de 18 janta geçince menzil ve konfor birlikte toparladı.',
+        createdAt: anchor.subtract(const Duration(days: 1, hours: 15, minutes: 10)),
+        replyToMessageId: 'mock-ts4',
+        fullName: 'Selin K.',
+        avatarUrl: avatarPerson2,
+      ),
+      _mockMessage(
+        id: 'mock-ts6',
+        communityId: communityId,
+        category: category,
+        profileId: 'mock-user-16',
+        content: '20 Mart itibarıyla $modelTrim ile 9 bin km: genel notum 8.5/10.',
+        createdAt: anchor.subtract(const Duration(hours: 6)),
+        nickname: 'aydinlik',
+        avatarUrl: avatarPerson1,
+      ),
     ]);
   } else {
-    // Diğer Markalar: BMW, Mercedes, Porsche vs (3-5 Mesaj)
+    // Tüm diğer markalar/modeller için de mutlaka sabit konuşma üret.
+    final genericTopic = '$brand $modelTrim kullanıcı deneyimi';
     list.addAll([
-      {
-        'id': 'mock-o1',
-        'community_id': communityId,
-        'category': category,
-        'profile_id': 'mock-user-21',
-        'content': 'Herkese selam, yeni aracım için kasko araştırıyorum da çok uçuk rakamlar veriyorlar bataryadan dolayı. Siz hangi firmadan yaptırdınız?',
-        'message_type': 'text',
-        'created_at': now.subtract(const Duration(days: 3)).toIso8601String(),
-        'profiles': {
-          'nickname': 'yeni_ev',
-          'full_name': null,
-          'avatar_url': null,
-        }
-      },
-      {
-        'id': 'mock-o2',
-        'community_id': communityId,
-        'category': category,
-        'profile_id': 'mock-user-22',
-        'content': 'Dostum elektrikli araç kasko poliçelerinde IMM limitine ve yetkili servis onarım şartına çok dikkat et. X sigortaya yaptırdım ben nispeten uygundu.',
-        'message_type': 'text',
-        'created_at': now.subtract(const Duration(days: 2)).toIso8601String(),
-        'reply_to_message_id': 'mock-o1',
-        'profiles': {
-          'nickname': null,
-          'full_name': 'Kemal B.',
-          'avatar_url': avatarPerson1,
-        }
-      },
-      {
-        'id': 'mock-o3',
-        'community_id': communityId,
-        'category': category,
-        'profile_id': 'mock-user-23',
-        'content': 'Şarj istasyon ağlarında hangisini tavsiye edersiniz? ZES mi Eşarj mı?',
-        'message_type': 'text',
-        'created_at': now.subtract(const Duration(hours: 12)).toIso8601String(),
-        'profiles': {
-          'nickname': 'elektromobil',
-          'full_name': null,
-          'avatar_url': avatarCar1,
-        }
-      },
-      {
-        'id': 'mock-o4',
-        'community_id': communityId,
-        'category': category,
-        'profile_id': 'mock-user-24',
-        'content': 'güzergaha göre değişir ama ikisinin de uygulamasını indirip üye olmak şart. yolda kalmayalım :D',
-        'message_type': 'text',
-        'created_at': now.subtract(const Duration(hours: 10)).toIso8601String(),
-        'reply_to_message_id': 'mock-o3',
-        'profiles': {
-          'nickname': 'EvSevdalisi',
-          'full_name': null,
-          'avatar_url': null,
-        }
-      },
-      {
-        'id': 'mock-o5',
-        'community_id': communityId,
-        'category': category,
-        'profile_id': 'mock-user-25',
-        'content': 'Bazen DC şarja taktığımda batarya çok sıcak / soğuksa ilk 10 dk yavaş şarj aralığında takılıyor. Bunu yaşayan var mı başka?',
-        'message_type': 'text',
-        'created_at': now.subtract(const Duration(hours: 1)).toIso8601String(),
-        'profiles': {
-          'nickname': null,
-          'full_name': 'Bahar akın',
-          'avatar_url': avatarPerson2,
-        }
-      }
+      _mockMessage(
+        id: 'mock-o1',
+        communityId: communityId,
+        category: category,
+        profileId: 'mock-user-21',
+        content: '$genericTopic başlığında: en çok memnun olduğunuz özellik ne oldu?',
+        createdAt: anchor.subtract(const Duration(days: 5, hours: 1)),
+        nickname: 'yeni_ev',
+      ),
+      _mockMessage(
+        id: 'mock-o2',
+        communityId: communityId,
+        category: category,
+        profileId: 'mock-user-22',
+        content:
+            'Benim için en iyi taraf sessizlik ve günlük kullanım maliyeti. $modelTrim şehir içi çok keyifli.',
+        createdAt: anchor.subtract(const Duration(days: 5, minutes: 36)),
+        replyToMessageId: 'mock-o1',
+        fullName: 'Kemal B.',
+        avatarUrl: avatarPerson1,
+      ),
+      _mockMessage(
+        id: 'mock-o3',
+        communityId: communityId,
+        category: category,
+        profileId: 'mock-user-23',
+        content:
+            '$modelTrim için bakım periyotlarını yetkili servis tarafında netleştiren oldu mu?',
+        createdAt: anchor.subtract(const Duration(days: 3, hours: 11)),
+        nickname: 'elektromobil',
+        avatarUrl: avatarCar1,
+      ),
+      _mockMessage(
+        id: 'mock-o4',
+        communityId: communityId,
+        category: category,
+        profileId: 'mock-user-24',
+        content:
+            'Evet, ben geçen hafta sordum. Yazılım ve genel kontrol birlikte ilerliyor, ekstra sürpriz çıkmadı.',
+        createdAt: anchor.subtract(const Duration(days: 3, hours: 10, minutes: 20)),
+        replyToMessageId: 'mock-o3',
+        nickname: 'EvSevdalisi',
+      ),
+      _mockMessage(
+        id: 'mock-o5',
+        communityId: communityId,
+        category: category,
+        profileId: 'mock-user-25',
+        content:
+            '20 Mart notu: $brand $modelTrim için toplulukta paylaşılan tüketim değerleri genel olarak iyi görünüyor.',
+        createdAt: anchor.subtract(const Duration(hours: 9)),
+        fullName: 'Bahar Akın',
+        avatarUrl: avatarPerson2,
+      ),
     ]);
   }
 
-  // Reverse list because ListView.builder is reversed
+  // ListView reverse olduğu için mockları ters döndür.
   return list.reversed.toList();
 }
