@@ -10,6 +10,7 @@ import '../../theme.dart';
 import '../../services/community_unread_service.dart';
 import '../../services/support_unread_service.dart';
 import '../../services/haptic_service.dart';
+import '../../services/presence_service.dart';
 import 'brand_models_page.dart';
 import 'community_chat_page.dart';
 import 'floating_brands_view.dart';
@@ -67,10 +68,18 @@ class _CommunitiesPageState extends State<CommunitiesPage> {
   Map<String, int> _globalUnreadMap = {};
   Map<String, bool> _globalReplyMap = {};
   Map<String, dynamic>? _firstUnreadSupportCommunity;
+  Map<String, int> _favoriteMemberCountMap = {}; // 'Brand_Model' -> member count
   String? _pinnedBrand;
   static const _pinnedBrandKey = 'flux_pinned_brand';
   static const _brandsCacheKey = 'flux_communities_brands_cache';
   static const _unreadCacheKey = 'flux_communities_unread_cache';
+  static const _genelSohbetIdKey = 'flux_genel_sohbet_id';
+  static const _populerTartismaIdKey = 'flux_populer_tartisma_id';
+
+  int? _genelMemberCount;
+  int? _genelOnlineCount;
+  int? _populerMemberCount;
+  int? _populerOnlineCount;
 
   @override
   void initState() {
@@ -91,10 +100,93 @@ class _CommunitiesPageState extends State<CommunitiesPage> {
       await CommunityUnreadService.instance.refreshHasAnyUnread(force: true);
       _loadUnreadIndicators(silent: true);
 
+      _loadGlobalChannelStats();
+
       CommunityUnreadService.instance.updateTrigger
           .addListener(_onUnreadTrigger);
       SupportUnreadService.instance.updateTrigger.addListener(_onUnreadTrigger);
     });
+  }
+
+  Future<void> _loadGlobalChannelStats() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      String? genelId = prefs.getString(_genelSohbetIdKey);
+      String? popId = prefs.getString(_populerTartismaIdKey);
+
+      if (genelId == null || popId == null) {
+        final res = await supabase
+            .from('communities')
+            .select('id, model, brand')
+            .eq('brand', 'Genel');
+        final list =
+            List<Map<String, dynamic>>.from(res as List<dynamic>);
+        for (final row in list) {
+          final model = (row['model']?.toString() ?? '').trim();
+          if (model == 'Genel Sohbet') {
+            genelId = row['id']?.toString();
+          } else if (model == 'Popüler Tartışma') {
+            popId = row['id']?.toString();
+          }
+        }
+        if (genelId != null) {
+          await prefs.setString(_genelSohbetIdKey, genelId);
+        }
+        if (popId != null) {
+          await prefs.setString(_populerTartismaIdKey, popId);
+        }
+      }
+
+      if (genelId != null) {
+        final memberRes = await supabase
+            .from('community_members')
+            .select('user_id')
+            .eq('community_id', genelId);
+        final members =
+            List<Map<String, dynamic>>.from(memberRes as List<dynamic>);
+        final genelMemberIds = members
+            .map((e) => (e['user_id'] ?? '').toString())
+            .where((id) => id.isNotEmpty)
+            .toSet();
+
+        final online =
+            PresenceService.instance.onlineUserIds.value;
+        final genelOnline = genelMemberIds.intersection(online).length;
+
+        if (mounted) {
+          setState(() {
+            _genelMemberCount = genelMemberIds.length;
+            _genelOnlineCount = genelOnline;
+          });
+        }
+      }
+
+      if (popId != null) {
+        final memberRes = await supabase
+            .from('community_members')
+            .select('user_id')
+            .eq('community_id', popId);
+        final members =
+            List<Map<String, dynamic>>.from(memberRes as List<dynamic>);
+        final popMemberIds = members
+            .map((e) => (e['user_id'] ?? '').toString())
+            .where((id) => id.isNotEmpty)
+            .toSet();
+
+        final online =
+            PresenceService.instance.onlineUserIds.value;
+        final popOnline = popMemberIds.intersection(online).length;
+
+        if (mounted) {
+          setState(() {
+            _populerMemberCount = popMemberIds.length;
+            _populerOnlineCount = popOnline;
+          });
+        }
+      }
+    } catch (_) {
+      // sessizce yoksay
+    }
   }
 
   void _onUnreadTrigger() {
@@ -193,6 +285,8 @@ class _CommunitiesPageState extends State<CommunitiesPage> {
             _brandUnreadMap = Map<String, bool>.from(data['brandUnread'] ?? {});
             _brandReplyMap = Map<String, bool>.from(data['brandReply'] ?? {});
             _brandSupportMap = Map<String, int>.from(data['brandSupport'] ?? {});
+            _favoriteMemberCountMap =
+                Map<String, int>.from(data['favoriteMember'] ?? {});
           });
         }
       }
@@ -206,6 +300,7 @@ class _CommunitiesPageState extends State<CommunitiesPage> {
         'brandUnread': _brandUnreadMap,
         'brandReply': _brandReplyMap,
         'brandSupport': _brandSupportMap,
+        'favoriteMember': _favoriteMemberCountMap,
       };
       await prefs.setString(_unreadCacheKey, jsonEncode(data));
     } catch (_) {}
@@ -307,6 +402,19 @@ class _CommunitiesPageState extends State<CommunitiesPage> {
       );
       final supportMap =
           await SupportUnreadService.instance.getUnreadSupportCountMapForCommunityIds(communityIds);
+      // Üyelik sayıları
+      final membersRes = await supabase
+          .from('community_members')
+          .select('community_id')
+          .inFilter('community_id', communityIds);
+      final members =
+          List<Map<String, dynamic>>.from(membersRes as List<dynamic>);
+      final memberCountByCommunity = <String, int>{};
+      for (final m in members) {
+        final cid = m['community_id']?.toString();
+        if (cid == null || cid.isEmpty) continue;
+        memberCountByCommunity[cid] = (memberCountByCommunity[cid] ?? 0) + 1;
+      }
 
       final byBrand = <String, bool>{for (final n in brandNames) n: false};
       final byBrandReply = <String, bool>{for (final n in brandNames) n: false};
@@ -319,6 +427,7 @@ class _CommunitiesPageState extends State<CommunitiesPage> {
         for (final n in brandNames) n: 0
       };
       Map<String, dynamic>? firstSupportComm;
+      final favMemberCount = <String, int>{};
       
       for (final c in communities) {
         final id = c['id']?.toString().trim();
@@ -352,6 +461,14 @@ class _CommunitiesPageState extends State<CommunitiesPage> {
           }
           firstSupportComm ??= c; // ilk karşılaşılan community'yi tutarız
         }
+        // Üyelik sayısını favori key'ine yaz
+        if (model != null && model.isNotEmpty) {
+          final favKey = '${brand}_$model';
+          final mc = memberCountByCommunity[id] ?? 0;
+          if (mc > 0) {
+            favMemberCount[favKey] = mc;
+          }
+        }
       }
       if (mounted) {
         setState(() {
@@ -364,6 +481,7 @@ class _CommunitiesPageState extends State<CommunitiesPage> {
           _globalUnreadMap = byGlobal;
           _globalReplyMap = byGlobalReply;
           _firstUnreadSupportCommunity = firstSupportComm;
+          _favoriteMemberCountMap = favMemberCount;
         });
         _saveUnreadToCache();
       }
@@ -599,6 +717,11 @@ class _CommunitiesPageState extends State<CommunitiesPage> {
                       globalUnreadMap: _globalUnreadMap,
                       globalReplyMap: _globalReplyMap,
                       topPadding: topPadding,
+                      genelMemberCount: _genelMemberCount,
+                      genelOnlineCount: _genelOnlineCount,
+                      populerMemberCount: _populerMemberCount,
+                      populerOnlineCount: _populerOnlineCount,
+                      favoriteMemberCountMap: _favoriteMemberCountMap,
                     ),
                   ],
                 );
