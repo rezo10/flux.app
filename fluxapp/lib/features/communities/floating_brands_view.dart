@@ -741,11 +741,6 @@ class _FloatingBubble extends StatelessWidget {
 }
 
 // ─── Pill / badge shape ────────────────────────────────────────────────────────
-<<<<<<< HEAD
-
-
-=======
->>>>>>> ce8bd4a (Refine community membership counts and chat header presence)
 class _BubblePill extends StatelessWidget {
   final String label;
   final Color color;

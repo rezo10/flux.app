@@ -36,11 +36,15 @@ import '../../services/community_membership_service.dart';
 class CommunityChatPage extends StatefulWidget {
   final Map<String, dynamic> community;
   final int initialTab;
+  final String? initialMessageId;
+  final String? initialTicketId;
 
   const CommunityChatPage({
     super.key,
     required this.community,
     this.initialTab = 0,
+    this.initialMessageId,
+    this.initialTicketId,
   });
 
   @override
@@ -88,6 +92,18 @@ class _CommunityChatPageState extends State<CommunityChatPage>
     PresenceService.instance.onlineUserIds.addListener(_presenceListener!);
     SupportUnreadService.instance.updateTrigger
         .addListener(_loadSupportUnreadCount);
+
+    // Bildirimden gelen "yanıt" için ilgili mesaja kaydır.
+    if (widget.initialMessageId != null && widget.initialTab != 2) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        if (widget.initialTab == 0) {
+          _genelKey.currentState?.scrollToMessageId(widget.initialMessageId!);
+        } else if (widget.initialTab == 1) {
+          _teknikKey.currentState?.scrollToMessageId(widget.initialMessageId!);
+        }
+      });
+    }
   }
 
   Future<void> _loadSupportUnreadCount() async {
@@ -786,6 +802,7 @@ class _CommunityChatPageState extends State<CommunityChatPage>
                                 communityId: _communityId!,
                                 refreshTrigger: _destekRefreshTrigger,
                                 topPadding: topPadding,
+                                initialTicketId: widget.initialTicketId,
                               ),
                             ],
                           ),
@@ -1398,11 +1415,13 @@ class _DestekTicketFeed extends StatefulWidget {
   final String communityId;
   final int refreshTrigger;
   final double topPadding;
+  final String? initialTicketId;
 
   const _DestekTicketFeed({
     required this.communityId,
     required this.refreshTrigger,
     this.topPadding = 0.0,
+    this.initialTicketId,
   });
 
   @override
@@ -1415,6 +1434,7 @@ class _DestekTicketFeedState extends State<_DestekTicketFeed> {
   bool _loading = true;
   Object? _error;
   String _sortOption = 'Tarihe Göre (Yeni)';
+  bool _hasAutoOpenedTicket = false;
 
   @override
   void initState() {
@@ -1427,7 +1447,9 @@ class _DestekTicketFeedState extends State<_DestekTicketFeed> {
   void didUpdateWidget(covariant _DestekTicketFeed oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.communityId != widget.communityId ||
-        oldWidget.refreshTrigger != widget.refreshTrigger) {
+        oldWidget.refreshTrigger != widget.refreshTrigger ||
+        oldWidget.initialTicketId != widget.initialTicketId) {
+      _hasAutoOpenedTicket = false;
       _loadTickets();
     }
   }
@@ -1459,6 +1481,33 @@ class _DestekTicketFeedState extends State<_DestekTicketFeed> {
           _tickets = list;
           _loading = false;
         });
+
+        // Bildirimden gelen "destek biletini aç" isteği.
+        if (!_hasAutoOpenedTicket && widget.initialTicketId != null) {
+          final initialId = widget.initialTicketId!;
+          _TicketDisplayData? ticket;
+          for (final t in list) {
+            if (t.id == initialId) {
+              ticket = t;
+              break;
+            }
+          }
+
+          if (ticket != null) {
+            _hasAutoOpenedTicket = true;
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (!mounted) return;
+              Navigator.of(context).push<void>(
+                MaterialPageRoute<void>(
+                  builder: (context) => _TicketDetailPage(
+                    communityId: widget.communityId,
+                    ticket: ticket!,
+                  ),
+                ),
+              );
+            });
+          }
+        }
       }
     } catch (e) {
       if (mounted) {
@@ -3076,6 +3125,7 @@ class _ChannelChatState extends State<_ChannelChat>
   List<int> _matchIndices = [];
   int _currentMatchIndex = 0;
   List<Map<String, dynamic>> _latestMessages = [];
+  String? _pendingScrollToMessageId;
   final List<Map<String, dynamic>> _optimisticMessages = [];
   bool _showScrollToBottom = false;
   int _unreadCount = 0;
@@ -3664,6 +3714,43 @@ class _ChannelChatState extends State<_ChannelChat>
     );
   }
 
+  /// Bildirimden gelen [messageId] için bu kanalda ilgili mesaja kaydır.
+  /// Mesajlar henüz yüklenmediyse istek bekletilir ve stream gelince denenir.
+  void scrollToMessageId(String messageId) {
+    _pendingScrollToMessageId = messageId;
+    // StreamBuilder içinde mesajlar set edilince ayrıca tetiklenecek.
+    // Burada erken denemeyi sadece clients hazırsa yapıyoruz.
+    if (_scrollController.hasClients && _latestMessages.isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        _tryScrollToPendingMessageId();
+      });
+    }
+  }
+
+  void _tryScrollToPendingMessageId() {
+    final targetId = _pendingScrollToMessageId;
+    if (targetId == null || _latestMessages.isEmpty) return;
+    if (!_scrollController.hasClients) return;
+
+    final index =
+        _latestMessages.indexWhere((m) => (m['id'] as String?) == targetId);
+    if (index < 0) return;
+
+    const estimatedItemHeight = 72.0;
+    final targetOffset = (index * estimatedItemHeight).clamp(
+      0.0,
+      _scrollController.position.maxScrollExtent,
+    );
+
+    _scrollController.animateTo(
+      targetOffset,
+      duration: const Duration(milliseconds: 400),
+      curve: Curves.easeInOutCubic,
+    );
+    _pendingScrollToMessageId = null;
+  }
+
   void _nextMatch() {
     if (_matchIndices.isEmpty) return;
     setState(() {
@@ -4118,6 +4205,17 @@ class _ChannelChatState extends State<_ChannelChat>
               }
               final messages = completeMessages;
               _latestMessages = messages;
+
+              // Bildirimle istenen mesaja scroll işlemi: mesajlar stream üzerinden
+              // geldiği anda denenir.
+              if (_pendingScrollToMessageId != null) {
+                final pending = _pendingScrollToMessageId;
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  if (!mounted) return;
+                  if (_pendingScrollToMessageId != pending) return;
+                  _tryScrollToPendingMessageId();
+                });
+              }
 
               if (messages.isEmpty && _optimisticMessages.isEmpty) {
                 return Center(
